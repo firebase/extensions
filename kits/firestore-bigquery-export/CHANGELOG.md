@@ -1,0 +1,3 @@
+## Version 0.1.2
+
+- fix: update the `npm-shrinkwrap.json` dependency pins to patched releases of `proxy-addr` (2.0.8, IP spoofing through IPv4-mapped IPv6 trust subnets), `@grpc/grpc-js` (1.14.7), `body-parser` (2.4.0), `brace-expansion` (2.1.8), `qs` (6.17.1) and `fast-xml-parser` (5.12.1). The shrinkwrap ships with the package and fixes these versions in your install, so `npm audit fix` in your project could not update them. This clears every critical, high and low advisory `npm audit` reported for 0.1.1. The remaining moderate advisories (`uuid`, `glob`, `minimatch`) come from `@google-cloud/bigquery` 7 and the Google Cloud client libraries, which pin those versions themselves. No behaviour change.
