@@ -175,6 +175,8 @@ async function deliver(ref: DocumentReference): Promise<void> {
       html: payload.message?.html,
       headers: payload?.headers,
       attachments: payload.message?.attachments,
+      disableFileAccess: true,
+      disableUrlAccess: true,
       categories: payload.categories,
       templateId: payload.sendGrid?.templateId,
       dynamicTemplateData: payload.sendGrid?.dynamicTemplateData,

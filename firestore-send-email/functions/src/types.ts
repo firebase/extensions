@@ -50,7 +50,7 @@ export interface Attachment {
   encoding?: string;
   raw?: string;
   href?: string;
-  httpHeaders?: any;
+  httpHeaders?: Record<string, string>;
   contentDisposition?: string;
   contentType?: string;
   headers?: any;

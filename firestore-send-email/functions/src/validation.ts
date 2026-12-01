@@ -16,6 +16,7 @@
 
 import { z } from "zod";
 import { logger } from "firebase-functions/v1";
+import { isAllowedAttachmentUrl, isDataUri } from "./safe-attachment-fetch";
 
 /**
  * Custom error class for validation failures.
@@ -27,6 +28,13 @@ export class ValidationError extends Error {
   }
 }
 
+function isSafeAttachmentSource(value: string | null | undefined): boolean {
+  if (!value) {
+    return true;
+  }
+  return isDataUri(value) || isAllowedAttachmentUrl(value);
+}
+
 /**
  * Schema for email attachments
  */
@@ -34,11 +42,17 @@ export const attachmentSchema = z
   .object({
     filename: z.string().nullable().optional(),
     content: z
-      .union([z.string(), z.instanceof(Buffer), z.any()])
+      .union([z.string(), z.instanceof(Buffer), z.instanceof(Uint8Array)])
       .nullable()
-      .optional(), // Stream type is handled as any
-    path: z.string().nullable().optional(),
-    href: z.string().nullable().optional(),
+      .optional(),
+    path: z.string().nullable().optional().refine(isSafeAttachmentSource, {
+      message:
+        "Attachment 'path' must be a public https:// URL or data: URI; local file paths and http:// URLs are not allowed",
+    }),
+    href: z.string().nullable().optional().refine(isSafeAttachmentSource, {
+      message:
+        "Attachment 'href' must be a public https:// URL or data: URI; local file paths and http:// URLs are not allowed",
+    }),
     httpHeaders: z.record(z.string()).nullable().optional(),
     contentType: z.string().nullable().optional(),
     contentDisposition: z.string().nullable().optional(),
@@ -314,6 +328,15 @@ export function validatePayload(payload: any) {
     const result = payloadSchema.safeParse(payload);
     if (!result.success) {
       throw new ValidationError(formatZodError(result.error));
+    }
+    // Persist the sanitized attachments from the Zod transform onto payload so
+    // disallowed/unknown keys never reach transport.sendMail().
+    if (
+      payload.message &&
+      result.data.message &&
+      result.data.message.attachments !== undefined
+    ) {
+      payload.message.attachments = result.data.message.attachments;
     }
   } catch (error) {
     if (error instanceof ValidationError) {

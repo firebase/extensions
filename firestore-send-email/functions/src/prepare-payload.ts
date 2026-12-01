@@ -20,6 +20,7 @@ import {
   attachmentSchema,
   attachmentsSchema,
 } from "./validation";
+import { resolveAttachments } from "./safe-attachment-fetch";
 import * as logs from "./logs";
 import config from "./config";
 import { z } from "zod";
@@ -91,6 +92,14 @@ export async function preparePayload(
     });
 
     payload.message = Object.assign(mergeMessage, templateContent);
+  }
+
+  // Fetch any remote https:// attachments through the SSRF-safe fetcher so
+  // Nodemailer never performs direct file or network I/O.
+  if (payload.message?.attachments?.length) {
+    payload.message.attachments = await resolveAttachments(
+      payload.message.attachments
+    );
   }
 
   let to: string[] = [];

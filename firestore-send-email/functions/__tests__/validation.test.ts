@@ -453,7 +453,7 @@ describe("validatePayload", () => {
         expect(() => validatePayload(validPayload)).not.toThrow();
       });
 
-      it("should validate local file attachment", () => {
+      it("should validate remote https attachment via path", () => {
         const validPayload = {
           to: "test@example.com",
           message: {
@@ -462,7 +462,7 @@ describe("validatePayload", () => {
             attachments: [
               {
                 filename: "report.pdf",
-                path: "/absolute/path/to/report.pdf",
+                path: "https://storage.googleapis.com/example-bucket/report.pdf",
               },
             ],
           },
@@ -470,7 +470,7 @@ describe("validatePayload", () => {
         expect(() => validatePayload(validPayload)).not.toThrow();
       });
 
-      it("should validate attachment with implicit filename", () => {
+      it("should validate attachment with implicit filename from https path", () => {
         const validPayload = {
           to: "test@example.com",
           message: {
@@ -478,7 +478,7 @@ describe("validatePayload", () => {
             text: "Test message",
             attachments: [
               {
-                path: "/absolute/path/to/image.png",
+                path: "https://storage.googleapis.com/example-bucket/image.png",
               },
             ],
           },
@@ -585,7 +585,7 @@ describe("validatePayload", () => {
             attachments: [
               {
                 filename: "logo.png",
-                path: "./assets/logo.png",
+                href: "https://example.com/assets/logo.png",
                 cid: "logo@nodemailer",
               },
             ],
@@ -617,6 +617,40 @@ describe("validatePayload", () => {
     });
 
     describe("invalid attachments", () => {
+      it("should reject local file paths in path", () => {
+        const invalidPayload = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            text: "Test message",
+            attachments: [
+              {
+                filename: "env.txt",
+                path: "/proc/self/environ",
+              },
+            ],
+          },
+        };
+        expect(() => validatePayload(invalidPayload)).toThrow(ValidationError);
+      });
+
+      it("should reject http:// and metadata server URLs in href", () => {
+        const invalidPayload = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            text: "Test message",
+            attachments: [
+              {
+                filename: "token.json",
+                href: "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+              },
+            ],
+          },
+        };
+        expect(() => validatePayload(invalidPayload)).toThrow(ValidationError);
+      });
+
       it("should throw error for invalid httpHeaders type", () => {
         const invalidPayload = {
           to: "test@example.com",
@@ -636,6 +670,27 @@ describe("validatePayload", () => {
         expect(() => validatePayload(invalidPayload)).toThrow(
           "Invalid message configuration: Field 'message.attachments.0.httpHeaders' must be a map"
         );
+      });
+
+      it("should strip unknown attachment keys back onto payload", () => {
+        const payload: any = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            text: "Test message",
+            attachments: [
+              {
+                filename: "hello.txt",
+                content: "Hello",
+                unexpectedKey: "should-be-removed",
+              },
+            ],
+          },
+        };
+        validatePayload(payload);
+        expect(payload.message.attachments).toEqual([
+          { filename: "hello.txt", content: "Hello" },
+        ]);
       });
 
       it("should throw error for invalid headers type", () => {
