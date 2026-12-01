@@ -453,23 +453,6 @@ describe("validatePayload", () => {
         expect(() => validatePayload(validPayload)).not.toThrow();
       });
 
-      it("should validate local file attachment", () => {
-        const validPayload = {
-          to: "test@example.com",
-          message: {
-            subject: "Test Subject",
-            text: "Test message",
-            attachments: [
-              {
-                filename: "report.pdf",
-                path: "/absolute/path/to/report.pdf",
-              },
-            ],
-          },
-        };
-        expect(() => validatePayload(validPayload)).not.toThrow();
-      });
-
       it("should validate attachment with implicit filename", () => {
         const validPayload = {
           to: "test@example.com",
@@ -569,24 +552,6 @@ describe("validatePayload", () => {
                   "",
                   "Hello world!",
                 ].join("\r\n"),
-              },
-            ],
-          },
-        };
-        expect(() => validatePayload(validPayload)).not.toThrow();
-      });
-
-      it("should validate embedded image attachment", () => {
-        const validPayload = {
-          to: "test@example.com",
-          message: {
-            subject: "Test Subject",
-            html: '<p><img src="cid:logo@nodemailer" alt="Nodemailer logo"></p>',
-            attachments: [
-              {
-                filename: "logo.png",
-                path: "./assets/logo.png",
-                cid: "logo@nodemailer",
               },
             ],
           },

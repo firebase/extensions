@@ -332,10 +332,7 @@ export function validatePayload(payload: any) {
  * or http(s):// URIs, to disallow exfiltration of local
  * filesystem. 
  */
-function isSafeURI(value: String | undefined | null ) {
-  if (!value) {
-    return true;
-  }
+function isSafeURI(value: string) {
   return /^data:/i.test(value) || isHTTPURI(value);
 }
 
