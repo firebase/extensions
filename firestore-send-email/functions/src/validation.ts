@@ -34,11 +34,11 @@ export const attachmentSchema = z
   .object({
     filename: z.string().nullable().optional(),
     content: z
-      .union([z.string(), z.instanceof(Buffer), z.any()])
+      .union([z.string(), z.instanceof(Buffer)])
       .nullable()
       .optional(), // Stream type is handled as any
-    path: z.string().refine(isSafeURI, {message: "Attachment 'path' must be a public https:// or data:// URL"}).nullable().optional(),
-    href: z.string().refine(isHTTPURI, {message: "Attachment 'href' must be a public https:// URL"}).nullable().optional(),
+    path: z.string().refine(isSafeURI, {message: "Attachment 'path' must be a https:// or data:// URL"}).nullable().optional(),
+    href: z.string().refine(isHTTPURI, {message: "Attachment 'href' must be a https:// URL"}).nullable().optional(),
     httpHeaders: z.record(z.string()).nullable().optional(),
     contentType: z.string().nullable().optional(),
     contentDisposition: z.string().nullable().optional(),
@@ -333,9 +333,9 @@ export function validatePayload(payload: any) {
  * filesystem. 
  */
 function isSafeURI(value: string) {
-  return /^data:/i.test(value) || isHTTPURI(value);
+  return /^data:\/\//i.test(value) || isHTTPURI(value);
 }
 
-function isHTTPURI(value: String) {
-  return /^http(s)?:/i.test(value);
+function isHTTPURI(value: string) {
+  return /^https:\/\//i.test(value);
 }
