@@ -543,6 +543,61 @@ describe("validatePayload", () => {
         expect(() => validatePayload(validPayload)).not.toThrow();
       });
 
+      it("should validate attachment with implicit filename from https URL", () => {
+        const validPayload = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            text: "Test message",
+            attachments: [
+              {
+                path: "https://example.com/image.png",
+              },
+            ],
+          },
+        };
+        expect(() => validatePayload(validPayload)).not.toThrow();
+      });
+
+      it("should validate embedded image attachment", () => {
+        const validPayload = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            html: '<p><img src="cid:logo@nodemailer" alt="Nodemailer logo"></p>',
+            attachments: [
+              {
+                filename: "logo.png",
+                path: "https://example.com/assets/logo.png",
+                cid: "logo@nodemailer",
+              },
+            ],
+          },
+        };
+        expect(() => validatePayload(validPayload)).not.toThrow();
+      });
+
+      it("should validate attachment with safe custom httpHeaders", () => {
+        const validPayload = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            text: "Test message",
+            attachments: [
+              {
+                filename: "report.pdf",
+                href: "https://example.com/report.pdf",
+                httpHeaders: {
+                  Authorization: "Bearer test-token",
+                  "X-Custom-Header": "custom-value",
+                },
+              },
+            ],
+          },
+        };
+        expect(() => validatePayload(validPayload)).not.toThrow();
+      });
+
       it("should validate multiple attachments", () => {
         const validPayload = {
           to: "test@example.com",
@@ -587,27 +642,76 @@ describe("validatePayload", () => {
         );
       });
 
-      it("should throw error for path attachment pointing to local filesystem", () => {
-        const invalidPayload = {
-          to: "test@example.com",
-          message: {
-            subject: "Test Subject",
-            text: "Test message",
-            attachments: [
-              {
-                filename: "test.txt",
-                path: "file:///usr/local/test.txt",
-              },
-            ],
-          },
-        };
-        expect(() => validatePayload(invalidPayload)).toThrow(ValidationError);
-        expect(() => validatePayload(invalidPayload)).toThrow(
-          "Invalid message configuration: Attachment 'path' must be a https:// or data: URL"
-        );
-      });
+      it.each([
+        "file:///usr/local/test.txt",
+        "/etc/passwd",
+        "./assets/logo.png",
+        "http://example.com/file.txt",
+        "data:text/plain;base64,SGVsbG8=",
+      ])(
+        "should throw error for attempting to retrieve attachment content from href %s",
+        (link) => {
+          const invalidHref = {
+            to: "test@example.com",
+            message: {
+              subject: "Test Subject",
+              text: "Test message",
+              attachments: [
+                {
+                  filename: "test.txt",
+                  href: link,
+                },
+              ],
+            },
+          };
+          expect(() => validatePayload(invalidHref)).toThrow(ValidationError);
+          expect(() => validatePayload(invalidHref)).toThrow(
+            "Invalid message configuration: Attachment 'href' must be a https:// URL"
+          );
+        }
+      );
 
-      it("should throw error for href attachment pointing to local filesystem", () => {
+      it.each([
+        "file:///usr/local/test.txt",
+        "/etc/passwd",
+        "./assets/logo.png",
+        "../secret.txt",
+        "http://example.com/file.txt",
+        "http://169.254.169.254/computeMetadata/v1/",
+      ])(
+        "should throw error for attempting to retrieve attachment content from path %s",
+        (link) => {
+          const invalidPath = {
+            to: "test@example.com",
+            message: {
+              subject: "Test Subject",
+              text: "Test message",
+              attachments: [
+                {
+                  filename: "test.txt",
+                  path: link,
+                },
+              ],
+            },
+          };
+          expect(() => validatePayload(invalidPath)).toThrow(ValidationError);
+          expect(() => validatePayload(invalidPath)).toThrow(
+            "Invalid message configuration: Attachment 'path' must be a https:// or data: URL"
+          );
+        }
+      );
+
+      it.each([
+        "host",
+        "Host",
+        "metadata-flavor",
+        "Metadata-Flavor",
+        "x-google-metadata-request",
+        "X-Google-Metadata-Request",
+        " Host",
+        "Host ",
+        "\tHost",
+      ])("should throw error for restricted header %s", (headerKey) => {
         const invalidPayload = {
           to: "test@example.com",
           message: {
@@ -616,14 +720,17 @@ describe("validatePayload", () => {
             attachments: [
               {
                 filename: "test.txt",
-                href: "file:///usr/local/test.txt",
+                href: "https://example.com/file.txt",
+                httpHeaders: {
+                  [headerKey]: "Google",
+                },
               },
             ],
           },
         };
         expect(() => validatePayload(invalidPayload)).toThrow(ValidationError);
         expect(() => validatePayload(invalidPayload)).toThrow(
-          "Invalid message configuration: Attachment 'href' must be a https:// URL"
+          "Invalid message configuration: Attachment 'httpHeaders' cannot contain restricted keys"
         );
       });
 
