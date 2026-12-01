@@ -99,13 +99,14 @@ kit decides from the values in your `.env` files when the deploy loads it.
 Whenever it is attached, it replaces any password in `SMTP_CONNECTION_URI`, as
 in the extension.
 
-| Situation                                                                                     | Prompted, if the secret does not exist yet? | Attached?         |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------- |
-| URI with password in `.env`                                                                   | No                                          | No                |
-| URI answered at the deploy prompt                                                             | Yes                                         | First deploy only |
-| `firebase ext:migrate` (instance had no `SMTP_PASSWORD`) or `firebase functions:kits:install` | Yes, any non-empty value                    | No                |
-| `FIREBASE_SECRET_REF_SMTP_PASSWORD` in `.env`                                                 | Yes, for the secret it names                | Yes               |
-| `AUTH_TYPE=OAuth2` in `.env`, or a SendGrid URI (`smtp.sendgrid.net`)                         | Yes                                         | Yes               |
+| Situation                                                                                                                     | Prompted, if the secret does not exist yet? | Attached?         |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------- |
+| URI without a password (the usual setup)                                                                                      | Yes                                         | Yes               |
+| URI with password in `.env`                                                                                                   | No                                          | No                |
+| URI with password answered at the deploy prompt                                                                               | Yes                                         | First deploy only |
+| `firebase ext:migrate` (instance had no `SMTP_PASSWORD`) or `firebase functions:kits:install`, with a URI that has a password | Yes, any non-empty value                    | No                |
+| `FIREBASE_SECRET_REF_SMTP_PASSWORD` set to a secret in `.env` (an empty value counts as unset)                                | Yes, for the secret it names                | Yes               |
+| `AUTH_TYPE=OAuth2` in `.env`, or a SendGrid URI (`smtp.sendgrid.net`)                                                         | Yes                                         | Yes               |
 
 A URI answered at the deploy prompt is written to `.env.<projectId>` and only
 counts from the next deploy, so answer the `SMTP_PASSWORD` prompt with your real
