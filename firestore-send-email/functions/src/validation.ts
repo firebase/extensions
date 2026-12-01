@@ -37,9 +37,27 @@ export const attachmentSchema = z
       .union([z.string(), z.instanceof(Buffer)])
       .nullable()
       .optional(), // Stream type is handled as any
-    path: z.string().refine(isSafeURI, {message: "Attachment 'path' must be a https:// or data: URL"}).nullable().optional(),
-    href: z.string().refine(isHTTPURI, {message: "Attachment 'href' must be a https:// URL"}).nullable().optional(),
-    httpHeaders: z.record(z.string()).refine(noUnsafeHeaders, {message: "Attachment 'httpHeaders' cannot contain restricted keys"}).nullable().optional(),
+    path: z
+      .string()
+      .refine(isSafeURI, {
+        message: "Attachment 'path' must be a https:// or data: URL",
+      })
+      .nullable()
+      .optional(),
+    href: z
+      .string()
+      .refine(isHTTPURI, {
+        message: "Attachment 'href' must be a https:// URL",
+      })
+      .nullable()
+      .optional(),
+    httpHeaders: z
+      .record(z.string())
+      .refine(noUnsafeHeaders, {
+        message: "Attachment 'httpHeaders' cannot contain restricted keys",
+      })
+      .nullable()
+      .optional(),
     contentType: z.string().nullable().optional(),
     contentDisposition: z.string().nullable().optional(),
     cid: z.string().nullable().optional(),
@@ -330,7 +348,7 @@ export function validatePayload(payload: any) {
 /**
  * path and href attachment properties must be either data:
  * or http(s):// URIs, to disallow exfiltration of local
- * filesystem. 
+ * filesystem.
  */
 function isSafeURI(value: string) {
   return /^data:/i.test(value) || isHTTPURI(value);
@@ -342,9 +360,13 @@ function isHTTPURI(value: string) {
 
 function noUnsafeHeaders(headers: Record<string, string>) {
   for (const key of Object.keys(headers)) {
-    if (["host","x-google-metadata-request","metadata-flavor"].includes(key.toLowerCase())) {
+    if (
+      ["host", "x-google-metadata-request", "metadata-flavor"].includes(
+        key.toLowerCase()
+      )
+    ) {
       return false;
     }
-  };
+  }
   return true;
 }

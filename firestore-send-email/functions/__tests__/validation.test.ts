@@ -453,22 +453,6 @@ describe("validatePayload", () => {
         expect(() => validatePayload(validPayload)).not.toThrow();
       });
 
-      it("should validate attachment with implicit filename", () => {
-        const validPayload = {
-          to: "test@example.com",
-          message: {
-            subject: "Test Subject",
-            text: "Test message",
-            attachments: [
-              {
-                path: "/absolute/path/to/image.png",
-              },
-            ],
-          },
-        };
-        expect(() => validatePayload(validPayload)).not.toThrow();
-      });
-
       it("should validate attachment with custom content type", () => {
         const validPayload = {
           to: "test@example.com",
@@ -619,7 +603,7 @@ describe("validatePayload", () => {
         };
         expect(() => validatePayload(invalidPayload)).toThrow(ValidationError);
         expect(() => validatePayload(invalidPayload)).toThrow(
-          "Attachment 'path' must be a public https:// or data:// URL"
+          "Invalid message configuration: Attachment 'path' must be a https:// or data: URL"
         );
       });
 
@@ -639,7 +623,7 @@ describe("validatePayload", () => {
         };
         expect(() => validatePayload(invalidPayload)).toThrow(ValidationError);
         expect(() => validatePayload(invalidPayload)).toThrow(
-          "Attachment 'href' must be a public https:// URL"
+          "Invalid message configuration: Attachment 'href' must be a https:// URL"
         );
       });
 
