@@ -1,3 +1,5 @@
+- fix: update the `npm-shrinkwrap.json` dependency pins to patched releases of `cross-spawn` (7.1.2), `proxy-addr` (2.0.8), `@grpc/grpc-js` (1.14.7), `body-parser` (2.4.0), `brace-expansion` (2.1.8), `@fastify/busboy` (3.2.6), `qs` (6.17.1) and `fast-xml-parser` (5.12.1). The shrinkwrap ships with the package and fixes these versions in your install, so `npm audit fix` in your project could not update them. This clears every critical, high and low advisory `npm audit` reported for 0.0.2-rc.5. The remaining advisories (`glob`, `minimatch`) are pinned by other dependencies' version ranges and need major upgrades. No behaviour change.
+
 - **Breaking:** `TRANSFER_CONFIG_NAME` and the link-an-existing-transfer-config path are removed for parity with the extension, which never exposed them. Re-adding adoption is tracked in #3185
 - Initial release of kit, see README for differences between the legacy extension and this kit
 - The instance id now comes from `FIREBASE_KIT_INSTANCE_ID`, which the Firebase CLI (15.27.0 or later) provides to each kit instance; `INSTANCE_ID` is no longer a configuration parameter
