@@ -17,6 +17,14 @@
 import { z } from "zod";
 import { logger } from "firebase-functions/v1";
 
+// Reject HTTP headers containing non-RFC-9110 characters or ones that present a SSRF risk
+const HTTP_HEADER_NAME_REGEX = /^[!#$%&'*+\-.^_`|~0-9a-zA-Z]+$/;
+const RESTRICTED_HTTP_HEADERS = new Set([
+  "host",
+  "x-google-metadata-request",
+  "metadata-flavor",
+]);
+
 /**
  * Custom error class for validation failures.
  */
@@ -64,6 +72,12 @@ export const attachmentSchema = z
     encoding: z.string().nullable().optional(),
     headers: z.record(z.string()).nullable().optional(),
     raw: z.string().nullable().optional(),
+    tls: z
+      .unknown()
+      .refine((v) => v === undefined, {
+        message: "Attachment 'tls' is not allowed",
+      })
+      .optional(),
   })
   .passthrough()
   .transform((data) => {
@@ -360,10 +374,11 @@ function isHTTPURI(value: string) {
 
 function noUnsafeHeaders(headers: Record<string, string>) {
   for (const key of Object.keys(headers)) {
+    const trimmed = key.trim();
     if (
-      ["host", "x-google-metadata-request", "metadata-flavor"].includes(
-        key.toLowerCase()
-      )
+      key !== trimmed ||
+      !HTTP_HEADER_NAME_REGEX.test(key) ||
+      RESTRICTED_HTTP_HEADERS.has(trimmed.toLowerCase())
     ) {
       return false;
     }
