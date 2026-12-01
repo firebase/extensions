@@ -638,6 +638,46 @@ describe("validatePayload", () => {
         );
       });
 
+      it("should throw error for path attachment pointing to local filesystem", () => {
+        const invalidPayload = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            text: "Test message",
+            attachments: [
+              {
+                filename: "test.txt",
+                path: "file:///usr/local/test.txt",
+              },
+            ],
+          },
+        };
+        expect(() => validatePayload(invalidPayload)).toThrow(ValidationError);
+        expect(() => validatePayload(invalidPayload)).toThrow(
+          "Attachment 'path' must be a public https:// or data:// URL"
+        );
+      });
+
+      it("should throw error for href attachment pointing to local filesystem", () => {
+        const invalidPayload = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            text: "Test message",
+            attachments: [
+              {
+                filename: "test.txt",
+                href: "file:///usr/local/test.txt",
+              },
+            ],
+          },
+        };
+        expect(() => validatePayload(invalidPayload)).toThrow(ValidationError);
+        expect(() => validatePayload(invalidPayload)).toThrow(
+          "Attachment 'href' must be a public https:// URL"
+        );
+      });
+
       it("should throw error for invalid headers type", () => {
         const invalidPayload = {
           to: "test@example.com",

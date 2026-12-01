@@ -37,8 +37,8 @@ export const attachmentSchema = z
       .union([z.string(), z.instanceof(Buffer), z.any()])
       .nullable()
       .optional(), // Stream type is handled as any
-    path: z.string().nullable().optional(),
-    href: z.string().nullable().optional(),
+    path: z.string().refine(isSafeURI, {message: "Attachment 'path' must be a public https:// or data:// URL"}).nullable().optional(),
+    href: z.string().refine(isHTTPURI, {message: "Attachment 'href' must be a public https:// URL"}).nullable().optional(),
     httpHeaders: z.record(z.string()).nullable().optional(),
     contentType: z.string().nullable().optional(),
     contentDisposition: z.string().nullable().optional(),
@@ -325,4 +325,20 @@ export function validatePayload(payload: any) {
       "An unexpected error occurred while validating the email configuration"
     );
   }
+}
+
+/**
+ * path and href attachment properties must be either data://
+ * or http(s):// URIs, to disallow exfiltration of local
+ * filesystem. 
+ */
+function isSafeURI(value: String | undefined | null ) {
+  if (!value) {
+    return true;
+  }
+  return /^data:/i.test(value) || isHTTPURI(value);
+}
+
+function isHTTPURI(value: String) {
+  return /^http(s)?:/i.test(value);
 }
