@@ -643,7 +643,7 @@ describe("validatePayload", () => {
         ]);
         expect("unexpectedOption" in result.message.attachments[0]).toBe(false);
       });
-      
+
       it("should drop unknown-only attachments without template", async () => {
         const payload = {
           to: "test@example.com",
