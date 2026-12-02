@@ -108,9 +108,11 @@ export function setSmtpCredentials(
     });
   }
 
+  // nodemailer 10 ships its own types, which only accept message defaults as
+  // the second argument. Passed through unchanged, as before.
   return createTransport(url.href, {
     tls: parseTlsOptions(config.tlsOptions),
-  });
+  } as never);
 }
 
 export async function transportLayer(
