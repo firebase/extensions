@@ -1,6 +1,6 @@
 {
   "name": "@firebase-function-kits/firestore-bigquery-export",
-  "version": "0.1.2",
+  "version": "0.1.3-rc.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/firebase/extensions.git",
