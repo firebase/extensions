@@ -81,7 +81,9 @@ events.setupEventChannel();
 export const fsurlshortener = onDocumentWritten(
   `${config.collectionPath}/{documentId}`,
   async (event) => {
-    const { data, ...context } = event;
+    // firebase-functions 7 adds enumerable v1-compat `context` and `change`
+    // getters to the event; leave them out so event payloads stay the same.
+    const { data, context: _v1Context, change: _v1Change, ...context } = event;
 
     await events.recordStartEvent({ context, change: data });
     await urlShortener.onDocumentWrite(data);
