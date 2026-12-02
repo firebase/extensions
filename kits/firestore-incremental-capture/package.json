@@ -32,8 +32,8 @@
     "serve": "firebase emulators:start --only functions"
   },
   "dependencies": {
-    "@google-cloud/bigquery": "^7.6.0",
-    "@google-cloud/dataflow": "^3.2.0",
+    "@google-cloud/bigquery": "^8.3.1",
+    "@google-cloud/dataflow": "^5.2.0",
     "firebase-admin": "^14.2.0",
     "firebase-functions": "^7.4.0"
   },
