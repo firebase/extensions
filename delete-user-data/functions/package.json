@@ -41,5 +41,8 @@
     "dotenv": "^16.0.2",
     "firebase-functions-test": "^3.2.0",
     "wait-port": "^0.3.1"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }
