@@ -5,9 +5,9 @@
     "url": "git+https://github.com/firebase/extensions.git",
     "directory": "firestore-bigquery-export/firestore-bigquery-change-tracker"
   },
-  "version": "2.2.1",
+  "version": "3.0.0",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "description": "Core change-tracker library for Cloud Firestore Collection BigQuery Exports",
   "main": "./lib/index.js",
@@ -27,8 +27,7 @@
   "author": "Jan Wyszynski <wyszynski@google.com>",
   "license": "Apache-2.0",
   "dependencies": {
-    "@google-cloud/bigquery": "^7.6.0",
-    "@google-cloud/resource-manager": "^5.1.0",
+    "@google-cloud/bigquery": "^9.6.1",
     "firebase-admin": "^13.2.0 || ^14.0.0",
     "firebase-functions": "^6.3.2 || ^7.3.0",
     "sql-formatter": "^2.3.3",
