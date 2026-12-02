@@ -38,17 +38,21 @@ vi.mock("@google-cloud/pubsub", () => ({
 vi.mock("firebase-admin/firestore", () => ({
   getFirestore: vi.fn((databaseId?: string) => ({ databaseId })),
 }));
-vi.mock("firebase-admin", () => ({
-  apps: [],
-  credential: { applicationDefault: vi.fn() },
+vi.mock("firebase-admin/app", () => ({
+  getApps: vi.fn(() => []),
+  applicationDefault: vi.fn(),
   initializeApp: vi.fn(),
-  storage: vi.fn(() => ({})),
-  database: vi.fn(() => {
+}));
+vi.mock("firebase-admin/storage", () => ({
+  getStorage: vi.fn(() => ({})),
+}));
+vi.mock("firebase-admin/database", () => ({
+  getDatabase: vi.fn(() => {
     throw new Error(NO_DATABASE_URL);
   }),
 }));
 
-import * as admin from "firebase-admin";
+import { getDatabase } from "firebase-admin/database";
 import type { HandlerContext } from "../src/handlers";
 import { handleClear } from "../src/handlers";
 import { clearData } from "../src/index";
@@ -93,14 +97,14 @@ describe("handler context", () => {
     expect(() => clearData(deletionEvent("uid-1"))).not.toThrow();
 
     expect(handleClear).toHaveBeenCalledOnce();
-    expect(admin.database).not.toHaveBeenCalled();
+    expect(getDatabase).not.toHaveBeenCalled();
   });
 
   test("resolves the RTDB client when the deletion path reads it", () => {
     const ctx = contextFrom("uid-2");
 
     expect(() => ctx.database).toThrow(NO_DATABASE_URL);
-    expect(admin.database).toHaveBeenCalled();
+    expect(getDatabase).toHaveBeenCalled();
   });
 
   test("reuses one context across invocations", () => {
