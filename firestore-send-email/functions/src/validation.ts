@@ -17,6 +17,14 @@
 import { z } from "zod";
 import { logger } from "firebase-functions/v1";
 
+// Reject HTTP headers containing non-RFC-9110 characters or ones that present a SSRF risk
+const HTTP_HEADER_NAME_REGEX = /^[!#$%&'*+\-.^_`|~0-9a-zA-Z]+$/;
+const RESTRICTED_HTTP_HEADERS = new Set([
+  "host",
+  "x-google-metadata-request",
+  "metadata-flavor",
+]);
+
 /**
  * Custom error class for validation failures.
  */
@@ -34,18 +42,42 @@ export const attachmentSchema = z
   .object({
     filename: z.string().nullable().optional(),
     content: z
-      .union([z.string(), z.instanceof(Buffer), z.any()])
+      .union([z.string(), z.instanceof(Buffer)])
       .nullable()
-      .optional(), // Stream type is handled as any
-    path: z.string().nullable().optional(),
-    href: z.string().nullable().optional(),
-    httpHeaders: z.record(z.string()).nullable().optional(),
+      .optional(),
+    path: z
+      .string()
+      .refine(isSafeURI, {
+        message: "Attachment 'path' must be a https:// or data: URL",
+      })
+      .nullable()
+      .optional(),
+    href: z
+      .string()
+      .refine(isHTTPURI, {
+        message: "Attachment 'href' must be a https:// URL",
+      })
+      .nullable()
+      .optional(),
+    httpHeaders: z
+      .record(z.string())
+      .refine(noUnsafeHeaders, {
+        message: "Attachment 'httpHeaders' cannot contain restricted keys",
+      })
+      .nullable()
+      .optional(),
     contentType: z.string().nullable().optional(),
     contentDisposition: z.string().nullable().optional(),
     cid: z.string().nullable().optional(),
     encoding: z.string().nullable().optional(),
     headers: z.record(z.string()).nullable().optional(),
     raw: z.string().nullable().optional(),
+    tls: z
+      .unknown()
+      .refine((v) => v === undefined, {
+        message: "Attachment 'tls' is not allowed",
+      })
+      .optional(),
   })
   .passthrough()
   .transform((data) => {
@@ -325,4 +357,39 @@ export function validatePayload(payload: any) {
       "An unexpected error occurred while validating the email configuration"
     );
   }
+}
+
+/**
+ * attachment "path" properties must be either data:
+ * or http(s):// URIs, to disallow exfiltration of local
+ * filesystem.
+ */
+function isSafeURI(value: string) {
+  return /^data:/i.test(value) || isHTTPURI(value);
+}
+
+/**
+ * attachment "href" properties must be http(s):// URIs.
+ */
+function isHTTPURI(value: string) {
+  return /^https:\/\//i.test(value);
+}
+
+/**
+ * Headers indicative of trying to block Cloud anti-SSRF
+ * validation, or that have no legitimate reason to be set,
+ * should be disallowed.
+ */
+function noUnsafeHeaders(headers: Record<string, string>) {
+  for (const key of Object.keys(headers)) {
+    const trimmed = key.trim();
+    if (
+      key !== trimmed ||
+      !HTTP_HEADER_NAME_REGEX.test(key) ||
+      RESTRICTED_HTTP_HEADERS.has(trimmed.toLowerCase())
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
