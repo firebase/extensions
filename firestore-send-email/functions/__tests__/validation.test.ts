@@ -15,7 +15,7 @@
  */
 
 import { validatePayload, ValidationError } from "../src/validation";
-import { preparePayload } from "../src/prepare-payload"
+import { preparePayload } from "../src/prepare-payload";
 
 describe("validatePayload", () => {
   describe("valid payloads", () => {
