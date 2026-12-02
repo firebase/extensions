@@ -44,7 +44,7 @@ export const attachmentSchema = z
     content: z
       .union([z.string(), z.instanceof(Buffer)])
       .nullable()
-      .optional(), // Stream type is handled as any
+      .optional(),
     path: z
       .string()
       .refine(isSafeURI, {
@@ -360,7 +360,7 @@ export function validatePayload(payload: any) {
 }
 
 /**
- * path and href attachment properties must be either data:
+ * attachment "path" properties must be either data:
  * or http(s):// URIs, to disallow exfiltration of local
  * filesystem.
  */
@@ -368,10 +368,18 @@ function isSafeURI(value: string) {
   return /^data:/i.test(value) || isHTTPURI(value);
 }
 
+/**
+ * attachment "href" properties must be http(s):// URIs.
+ */
 function isHTTPURI(value: string) {
   return /^https:\/\//i.test(value);
 }
 
+/**
+ * Headers indicative of trying to block Cloud anti-SSRF
+ * validation, or that have no legitimate reason to be set,
+ * should be disallowed.
+ */
 function noUnsafeHeaders(headers: Record<string, string>) {
   for (const key of Object.keys(headers)) {
     const trimmed = key.trim();

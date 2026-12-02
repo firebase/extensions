@@ -618,6 +618,44 @@ describe("validatePayload", () => {
         };
         expect(() => validatePayload(validPayload)).not.toThrow();
       });
+
+      it("should strip unknown attachment keys without template", async () => {
+        const payload = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            text: "Test text",
+            attachments: [
+              {
+                filename: "report.pdf",
+                href: "https://example.com/report.pdf",
+                unexpectedOption: { host: "169.254.169.254" },
+              },
+            ],
+          },
+        };
+        const result = await preparePayload(payload);
+        expect(result.message.attachments).toEqual([
+          {
+            filename: "report.pdf",
+            href: "https://example.com/report.pdf",
+          },
+        ]);
+        expect("unexpectedOption" in result.message.attachments[0]).toBe(false);
+      });
+      
+      it("should drop unknown-only attachments without template", async () => {
+        const payload = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            text: "Test text",
+            attachments: [{ unknownOnly: "value" }],
+          },
+        };
+        const result = await preparePayload(payload);
+        expect(result.message.attachments).toEqual([]);
+      });
     });
 
     describe("invalid attachments", () => {
@@ -711,6 +749,9 @@ describe("validatePayload", () => {
         " Host",
         "Host ",
         "\tHost",
+        "X:Invalid",
+        "X Invalid",
+        "X\r\nInvalid",
       ])("should throw error for restricted header %s", (headerKey) => {
         const invalidPayload = {
           to: "test@example.com",
@@ -731,6 +772,28 @@ describe("validatePayload", () => {
         expect(() => validatePayload(invalidPayload)).toThrow(ValidationError);
         expect(() => validatePayload(invalidPayload)).toThrow(
           "Invalid message configuration: Attachment 'httpHeaders' cannot contain restricted keys"
+        );
+      });
+
+      it("should reject attachment with tls option", async () => {
+        const payload = {
+          to: "test@example.com",
+          message: {
+            subject: "Test Subject",
+            text: "Test text",
+            attachments: [
+              {
+                filename: "test.txt",
+                href: "https://example.com/file.txt",
+                tls: {
+                  headers: { "Metadata-Flavor": "Google" },
+                },
+              },
+            ],
+          },
+        };
+        await expect(preparePayload(payload)).rejects.toThrow(
+          "Invalid message configuration: Attachment 'tls' is not allowed"
         );
       });
 
