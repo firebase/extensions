@@ -46,6 +46,11 @@ export async function preparePayload(
   payload: DocumentData
 ): Promise<DocumentData> {
   validatePayload(payload);
+  if (payload.message?.attachments !== undefined) {
+    payload.message.attachments = attachmentsSchema.parse(
+      payload.message.attachments
+    );
+  }
 
   const { template } = payload;
 
