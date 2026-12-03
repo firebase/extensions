@@ -207,7 +207,7 @@ export const clearData = functions.auth.user().onDelete(async (user) => {
 
   const { uid } = user;
   if (!uid) {
-    logs.complete(uid);
+    logs.warnMissingUid();
     return;
   }
 
@@ -284,15 +284,15 @@ const clearStorageData = async (storagePaths: string, uid: string) => {
     }
     const parts = trimmedPath.split("/");
     const bucketName = parts[0];
-    const bucket =
-      bucketName === "{DEFAULT}"
-        ? admin.storage().bucket(config.storageBucketDefault)
-        : admin.storage().bucket(bucketName);
     const prefix = parts.slice(1).join("/");
-    if (!prefix) {
+    if (!bucketName || !prefix) {
       return;
     }
     try {
+      const bucket =
+        bucketName === "{DEFAULT}"
+          ? admin.storage().bucket(config.storageBucketDefault)
+          : admin.storage().bucket(bucketName);
       logs.storagePathDeleting(prefix);
       if (prefix.endsWith("/")) {
         await bucket.deleteFiles({
@@ -306,7 +306,7 @@ const clearStorageData = async (storagePaths: string, uid: string) => {
       }
       logs.storagePathDeleted(prefix);
     } catch (err) {
-      if ((err as any)?.code === 404) {
+      if ((err as { code?: number } | undefined)?.code === 404) {
         logs.storagePath404(prefix);
       } else {
         logs.storagePathError(prefix, err);

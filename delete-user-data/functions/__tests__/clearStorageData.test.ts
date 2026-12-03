@@ -17,7 +17,25 @@
 import * as admin from "firebase-admin";
 import firebaseFunctionsTest from "firebase-functions-test";
 
-const mockConfig: Record<string, any> = {
+interface MockConfig {
+  location: string;
+  firestorePaths: string | undefined;
+  firestoreDeleteMode: string;
+  rtdbPaths: string | undefined;
+  storagePaths: string;
+  enableSearch: boolean;
+  storageBucketDefault: string;
+  selectedDatabaseInstance: string | undefined;
+  selectedDatabaseLocation: string | undefined;
+  searchFields: string;
+  searchFunction: string | undefined;
+  discoveryTopic: string;
+  deletionTopic: string;
+  searchDepth: number;
+  databaseId: string;
+}
+
+const mockConfig: MockConfig = {
   location: "us-central1",
   firestorePaths: undefined,
   firestoreDeleteMode: "shallow",
@@ -41,17 +59,26 @@ jest.mock("../src/config", () => ({
 }));
 
 import { clearData } from "../src";
+import * as logs from "../src/logs";
 
 class FakeBucket {
   public readonly objects: Set<string>;
+  private readonly errorToThrow?: Error & { code?: number };
 
-  constructor(initialObjects: string[]) {
+  constructor(
+    initialObjects: string[],
+    errorToThrow?: Error & { code?: number }
+  ) {
     this.objects = new Set(initialObjects);
+    this.errorToThrow = errorToThrow;
   }
 
   file(name: string) {
     return {
       delete: async (options?: { ignoreNotFound?: boolean }) => {
+        if (this.errorToThrow) {
+          throw this.errorToThrow;
+        }
         if (this.objects.has(name)) {
           this.objects.delete(name);
           return;
@@ -68,6 +95,9 @@ class FakeBucket {
   }
 
   async deleteFiles(query: { prefix?: string } = {}) {
+    if (this.errorToThrow) {
+      throw this.errorToThrow;
+    }
     const prefix = query.prefix ?? "";
     for (const key of Array.from(this.objects)) {
       if (key.startsWith(prefix)) {
@@ -85,6 +115,7 @@ describe("clearStorageData boundary enforcement", () => {
   let storageSpy: jest.SpyInstance;
 
   beforeEach(() => {
+    mockConfig.storagePaths = "";
     buckets = {
       "default-bucket": new FakeBucket([
         "media/1/photo.jpg",
@@ -115,10 +146,14 @@ describe("clearStorageData boundary enforcement", () => {
     storageSpy.mockRestore();
   });
 
+  afterAll(() => {
+    testEnv.cleanup();
+  });
+
   test("directory path without trailing slash does not delete other users sharing UID prefix", async () => {
     mockConfig.storagePaths = "{DEFAULT}/media/{UID}";
 
-    await wrappedClearData({ uid: "1" } as any);
+    await wrappedClearData(testEnv.auth.makeUserRecord({ uid: "1" }));
 
     expect(buckets["default-bucket"].objects.has("media/1/photo.jpg")).toBe(
       false
@@ -138,7 +173,7 @@ describe("clearStorageData boundary enforcement", () => {
   test("directory path with trailing slash deletes only the user directory", async () => {
     mockConfig.storagePaths = "{DEFAULT}/media/{UID}/";
 
-    await wrappedClearData({ uid: "1" } as any);
+    await wrappedClearData(testEnv.auth.makeUserRecord({ uid: "1" }));
 
     expect(buckets["default-bucket"].objects.has("media/1/photo.jpg")).toBe(
       false
@@ -156,7 +191,7 @@ describe("clearStorageData boundary enforcement", () => {
     mockConfig.storagePaths =
       "{DEFAULT}/{UID}-pic.png,{DEFAULT}/secrets/{UID}.json,other-bucket/{UID}-logs.txt";
 
-    await wrappedClearData({ uid: "1" } as any);
+    await wrappedClearData(testEnv.auth.makeUserRecord({ uid: "1" }));
 
     expect(buckets["default-bucket"].objects.has("1-pic.png")).toBe(false);
     expect(buckets["default-bucket"].objects.has("1-pic.png.bak")).toBe(true);
@@ -167,10 +202,11 @@ describe("clearStorageData boundary enforcement", () => {
     expect(buckets["other-bucket"].objects.has("12-logs.txt")).toBe(true);
   });
 
-  test("empty prefix or trailing comma does not wipe the bucket", async () => {
-    mockConfig.storagePaths = "{DEFAULT}/,other-bucket/uploads/{UID},";
+  test("empty bucket, empty prefix, or trailing comma does not throw or wipe the bucket", async () => {
+    mockConfig.storagePaths =
+      "/media/{UID},{DEFAULT}/,other-bucket/uploads/{UID},";
 
-    await wrappedClearData({ uid: "1" } as any);
+    await wrappedClearData(testEnv.auth.makeUserRecord({ uid: "1" }));
 
     expect(buckets["default-bucket"].objects.size).toBe(10);
     expect(buckets["other-bucket"].objects.has("uploads/1/file.txt")).toBe(
@@ -181,11 +217,45 @@ describe("clearStorageData boundary enforcement", () => {
     );
   });
 
-  test("empty uid does not delete any objects", async () => {
+  test("empty uid warns and does not delete any objects", async () => {
     mockConfig.storagePaths = "{DEFAULT}/media/{UID}";
+    const warnSpy = jest.spyOn(logs, "warnMissingUid");
+    const completeSpy = jest.spyOn(logs, "complete");
 
-    await wrappedClearData({ uid: "" } as any);
+    await wrappedClearData(testEnv.auth.makeUserRecord({ uid: "" }));
 
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(completeSpy).not.toHaveBeenCalled();
     expect(buckets["default-bucket"].objects.size).toBe(10);
+
+    warnSpy.mockRestore();
+    completeSpy.mockRestore();
+  });
+
+  test("logs 404 and non-404 storage errors without aborting other paths", async () => {
+    const notFoundErr: Error & { code?: number } = new Error("Bucket missing");
+    notFoundErr.code = 404;
+    const permErr: Error & { code?: number } = new Error("Permission denied");
+    permErr.code = 403;
+
+    buckets["missing-bucket"] = new FakeBucket([], notFoundErr);
+    buckets["forbidden-bucket"] = new FakeBucket([], permErr);
+
+    const log404Spy = jest.spyOn(logs, "storagePath404");
+    const logErrSpy = jest.spyOn(logs, "storagePathError");
+
+    mockConfig.storagePaths =
+      "missing-bucket/media/{UID},forbidden-bucket/media/{UID},other-bucket/uploads/{UID}";
+
+    await wrappedClearData(testEnv.auth.makeUserRecord({ uid: "1" }));
+
+    expect(log404Spy).toHaveBeenCalledWith("media/1");
+    expect(logErrSpy).toHaveBeenCalledWith("media/1", permErr);
+    expect(buckets["other-bucket"].objects.has("uploads/1/file.txt")).toBe(
+      false
+    );
+
+    log404Spy.mockRestore();
+    logErrSpy.mockRestore();
   });
 });
