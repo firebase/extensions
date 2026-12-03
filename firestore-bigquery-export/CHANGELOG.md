@@ -1,5 +1,7 @@
 ## Version 0.3.4
 
+fix: update dependencies to address security vulnerabilities
+
 chore: bump firestore-bigquery-change-tracker dependency to v2.2.1
 
 fix: failed BigQuery inserts are no longer reported as successful while silently dropping unrecognised fields; rows BigQuery rejects are now written to `BACKUP_COLLECTION` (when set), logged as errors, and retried through Cloud Tasks

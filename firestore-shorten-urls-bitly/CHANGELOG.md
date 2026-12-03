@@ -1,3 +1,7 @@
+## Version 0.2.7
+
+fix: update dependencies to address security vulnerabilities
+
 ## Version 0.2.6
 
 chore: remove unused rimraf dependency
