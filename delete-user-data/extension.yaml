@@ -199,7 +199,8 @@ params:
       called my-app-logs with the file naming scheme `{UID}-logs.txt`, enter
       `{DEFAULT}/{UID}-pic.png,my-app-logs/{UID}-logs.txt`. To *also* delete a
       User ID-labeled directory and all its files (like `media/{UID}`), enter
-      `{DEFAULT}/{UID}-pic.png,my-app-logs/{UID}-logs.txt,{DEFAULT}/media/{UID}`.
+      `{DEFAULT}/{UID}-pic.png,my-app-logs/{UID}-logs.txt,{DEFAULT}/media/{UID}/`.
+      Use trailing slashes for directories, and avoid custom UIDs containing `/`.
     type: string
     example: "{DEFAULT}/{UID}-pic.png,my-awesome-app-logs/{UID}-logs.txt"
     required: false

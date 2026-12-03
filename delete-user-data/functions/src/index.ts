@@ -272,20 +272,39 @@ const clearDatabaseData = async (databasePaths: string, uid: string) => {
 const clearStorageData = async (storagePaths: string, uid: string) => {
   logs.storageDeleting();
 
+  if (!uid) {
+    logs.storageDeleted();
+    return;
+  }
+
   const paths = extractUserPaths(storagePaths, uid);
   const promises = paths.map(async (path) => {
-    const parts = path.split("/");
+    const trimmedPath = path.trim();
+    if (!trimmedPath) {
+      return;
+    }
+    const parts = trimmedPath.split("/");
     const bucketName = parts[0];
     const bucket =
       bucketName === "{DEFAULT}"
         ? admin.storage().bucket(config.storageBucketDefault)
         : admin.storage().bucket(bucketName);
     const prefix = parts.slice(1).join("/");
+    if (!prefix) {
+      return;
+    }
     try {
       logs.storagePathDeleting(prefix);
-      await bucket.deleteFiles({
-        prefix,
-      });
+      if (prefix.endsWith("/")) {
+        await bucket.deleteFiles({
+          prefix,
+        });
+      } else {
+        await bucket.file(prefix).delete({ ignoreNotFound: true });
+        await bucket.deleteFiles({
+          prefix: `${prefix}/`,
+        });
+      }
       logs.storagePathDeleted(prefix);
     } catch (err) {
       if (err.code === 404) {
