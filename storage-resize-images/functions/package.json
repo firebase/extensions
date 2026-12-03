@@ -38,5 +38,16 @@
     "mocked-env": "^1.3.5",
     "ts-jest": "^29.2.5"
   },
+  "overrides": {
+    "@anthropic-ai/sdk": "^0.91.1",
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "^1.14.7"
+    },
+    "@opentelemetry/sdk-trace-node": {
+      "@opentelemetry/propagator-jaeger": "^2.9.0"
+    },
+    "rimraf": "^6.1.4",
+    "uuid": "^11.1.1"
+  },
   "private": true
 }
