@@ -206,6 +206,10 @@ export const clearData = functions.auth.user().onDelete(async (user) => {
   const { firestorePaths, rtdbPaths, storagePaths, enableSearch } = config;
 
   const { uid } = user;
+  if (!uid) {
+    logs.complete(uid);
+    return;
+  }
 
   const promises = [];
   if (firestorePaths) {
@@ -272,11 +276,6 @@ const clearDatabaseData = async (databasePaths: string, uid: string) => {
 const clearStorageData = async (storagePaths: string, uid: string) => {
   logs.storageDeleting();
 
-  if (!uid) {
-    logs.storageDeleted();
-    return;
-  }
-
   const paths = extractUserPaths(storagePaths, uid);
   const promises = paths.map(async (path) => {
     const trimmedPath = path.trim();
@@ -307,7 +306,7 @@ const clearStorageData = async (storagePaths: string, uid: string) => {
       }
       logs.storagePathDeleted(prefix);
     } catch (err) {
-      if (err.code === 404) {
+      if ((err as any)?.code === 404) {
         logs.storagePath404(prefix);
       } else {
         logs.storagePathError(prefix, err);
