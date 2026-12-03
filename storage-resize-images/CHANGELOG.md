@@ -1,5 +1,7 @@
 ## Version 0.3.7
 
+fix: update dependencies to address security vulnerabilities
+
 fix: fix broken `getDownloadURL` link in docs
 
 ## Version 0.3.6
