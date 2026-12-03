@@ -125,3 +125,7 @@ export function warnInvalidPaths(invalidPathCount: number, uid: string) {
     `Attempted to delete ${invalidPathCount} invalid paths for deleted user ${uid}`
   );
 }
+
+export const warnMissingUid = () => {
+  logger.warn("User UID is missing or empty, skipping deletion");
+};
