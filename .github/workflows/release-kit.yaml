@@ -98,9 +98,9 @@ jobs:
         env:
           USE_FIREBASE_FUNCTIONS_RC: ${{ inputs.use_firebase_functions_rc }}
         run: |
-          npm ci
+          npm ci --ignore-scripts
           if [ "$USE_FIREBASE_FUNCTIONS_RC" = "true" ]; then
-            npm install --save --registry=https://registry.npmjs.org firebase-functions@next
+            npm install --save --ignore-scripts --registry=https://registry.npmjs.org firebase-functions@next
           fi
           npm test
 
@@ -249,9 +249,9 @@ jobs:
         env:
           USE_FIREBASE_FUNCTIONS_RC: ${{ inputs.use_firebase_functions_rc }}
         run: |
-          npm ci --registry=https://registry.npmjs.org
+          npm ci --ignore-scripts --registry=https://registry.npmjs.org
           if [ "$USE_FIREBASE_FUNCTIONS_RC" = "true" ]; then
-            npm install --save --registry=https://registry.npmjs.org firebase-functions@next
+            npm install --save --ignore-scripts --registry=https://registry.npmjs.org firebase-functions@next
           fi
           npm run build
 
