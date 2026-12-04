@@ -13,6 +13,9 @@
     "node": "18"
   },
   "main": "lib/index.js",
+  "overrides": {
+    "form-data": "^2.5.4"
+  },
   "dependencies": {
     "@types/express-serve-static-core": "4.17.30",
     "firebase-admin": "^12.1.0",
