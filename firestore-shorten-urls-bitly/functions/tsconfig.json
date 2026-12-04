@@ -3,6 +3,7 @@
     "lib": ["es6"],
     "module": "commonjs",
     "noImplicitReturns": true,
+    "skipLibCheck": true,
     "sourceMap": false,
     "outDir": "lib",
     "target": "ES2020"

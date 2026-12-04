@@ -1,5 +1,29 @@
+/**
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import { z } from "zod";
 import { logger } from "firebase-functions/v1";
+
+// Reject HTTP headers containing non-RFC-9110 characters or ones that present a SSRF risk
+const HTTP_HEADER_NAME_REGEX = /^[!#$%&'*+\-.^_`|~0-9a-zA-Z]+$/;
+const RESTRICTED_HTTP_HEADERS = new Set([
+  "host",
+  "x-google-metadata-request",
+  "metadata-flavor",
+]);
 
 /**
  * Custom error class for validation failures.
@@ -18,18 +42,42 @@ export const attachmentSchema = z
   .object({
     filename: z.string().nullable().optional(),
     content: z
-      .union([z.string(), z.instanceof(Buffer), z.any()])
+      .union([z.string(), z.instanceof(Buffer)])
       .nullable()
-      .optional(), // Stream type is handled as any
-    path: z.string().nullable().optional(),
-    href: z.string().nullable().optional(),
-    httpHeaders: z.record(z.string()).nullable().optional(),
+      .optional(),
+    path: z
+      .string()
+      .refine(isSafeURI, {
+        message: "Attachment 'path' must be a https:// or data: URL",
+      })
+      .nullable()
+      .optional(),
+    href: z
+      .string()
+      .refine(isHTTPURI, {
+        message: "Attachment 'href' must be a https:// URL",
+      })
+      .nullable()
+      .optional(),
+    httpHeaders: z
+      .record(z.string(), z.string())
+      .refine(noUnsafeHeaders, {
+        message: "Attachment 'httpHeaders' cannot contain restricted keys",
+      })
+      .nullable()
+      .optional(),
     contentType: z.string().nullable().optional(),
     contentDisposition: z.string().nullable().optional(),
     cid: z.string().nullable().optional(),
     encoding: z.string().nullable().optional(),
-    headers: z.record(z.string()).nullable().optional(),
+    headers: z.record(z.string(), z.string()).nullable().optional(),
     raw: z.string().nullable().optional(),
+    tls: z
+      .unknown()
+      .refine((v) => v === undefined, {
+        message: "Attachment 'tls' is not allowed",
+      })
+      .optional(),
   })
   .passthrough()
   .transform((data) => {
@@ -75,7 +123,7 @@ const baseMessageSchema = z.object({
  * Schema for standard email messages requiring subject and text/html content.
  */
 const standardMessageSchema = baseMessageSchema
-  .required({ subject: true })
+  .extend({ subject: z.string() })
   .refine((data) => !!data.text || !!data.html, {
     message: "At least one of 'text' or 'html' must be provided in message",
   });
@@ -91,9 +139,9 @@ const templateMessageSchema = baseMessageSchema.optional();
 const sendGridSchema = z
   .object({
     templateId: z.string().optional(),
-    dynamicTemplateData: z.record(z.any()).optional(),
-    mailSettings: z.record(z.any()).optional(),
-    customArgs: z.record(z.string()).optional(),
+    dynamicTemplateData: z.record(z.string(), z.any()).optional(),
+    mailSettings: z.record(z.string(), z.any()).optional(),
+    customArgs: z.record(z.string(), z.string()).optional(),
     ipPoolName: z.string().optional(),
   })
   .refine(
@@ -112,7 +160,7 @@ const sendGridSchema = z
  */
 const templateSchema = z.object({
   name: z.string().min(1, "Template name cannot be empty"),
-  data: z.record(z.any()).optional(),
+  data: z.record(z.string(), z.any()).optional(),
 });
 
 /**
@@ -190,12 +238,12 @@ function formatZodError(
         if (issue.expected === "array") {
           return `Field '${path}' must be an array`;
         }
-        if (issue.expected === "object") {
+        if (issue.expected === "object" || issue.expected === "record") {
           return `Field '${path}' must be a map`;
         }
         return `Field '${path}' must be ${issue.expected}`;
-      case "invalid_string":
-        if (issue.validation === "email") {
+      case "invalid_format":
+        if (issue.format === "email") {
           return `Field '${path}' must be a valid email address`;
         }
         return `Field '${path}' is invalid`;
@@ -309,4 +357,39 @@ export function validatePayload(payload: any) {
       "An unexpected error occurred while validating the email configuration"
     );
   }
+}
+
+/**
+ * attachment "path" properties must be either data:
+ * or http(s):// URIs, to disallow exfiltration of local
+ * filesystem.
+ */
+function isSafeURI(value: string) {
+  return /^data:/i.test(value) || isHTTPURI(value);
+}
+
+/**
+ * attachment "href" properties must be http(s):// URIs.
+ */
+function isHTTPURI(value: string) {
+  return /^https:\/\//i.test(value);
+}
+
+/**
+ * Headers indicative of trying to block Cloud anti-SSRF
+ * validation, or that have no legitimate reason to be set,
+ * should be disallowed.
+ */
+function noUnsafeHeaders(headers: Record<string, string>) {
+  for (const key of Object.keys(headers)) {
+    const trimmed = key.trim();
+    if (
+      key !== trimmed ||
+      !HTTP_HEADER_NAME_REGEX.test(key) ||
+      RESTRICTED_HTTP_HEADERS.has(trimmed.toLowerCase())
+    ) {
+      return false;
+    }
+  }
+  return true;
 }

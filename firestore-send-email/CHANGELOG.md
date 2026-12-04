@@ -1,3 +1,11 @@
+## Version 0.2.11
+
+fix: reject unsafe attachment options (local file `path` values, non-HTTPS `href` URLs, restricted `httpHeaders` and `tls`) to prevent reading local files and server-side request forgery
+
+fix: update dependencies to address security vulnerabilities
+
+fix: fix broken Nodemailer OAuth2 and SendGrid Categories links in docs
+
 ## Version 0.2.10
 
 chore: bump nodemailer to v9 and remove unused rimraf dependency

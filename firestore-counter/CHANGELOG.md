@@ -1,3 +1,7 @@
+## Version 0.2.18
+
+fix: update dependencies to address security vulnerabilities
+
 ## Version 0.2.17
 
 chore: replace uuid and deep-equal dependencies with Node.js built-ins
