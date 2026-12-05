@@ -12,6 +12,17 @@
   "engines": {
     "node": "18"
   },
+  "overrides": {
+    "form-data": "^2.5.4",
+    "tar-fs": "^2.1.4",
+    "path-to-regexp": "^0.1.13",
+    "node-forge": "^1.4.0",
+    "jsonwebtoken": {
+      "jws": "^3.2.3"
+    },
+    "jws": "^4.0.1",
+    "body-parser": "1.20.3"
+  },
   "main": "lib/index.js",
   "dependencies": {
     "@types/express-serve-static-core": "4.17.30",
