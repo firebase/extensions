@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import vertexAI, { gemini } from "@genkit-ai/vertexai";
+import { vertexAI } from "@genkit-ai/google-genai";
 import { genkit, z } from "genkit";
 import type { SafetyThreshold } from "./config";
 import * as fs from "fs";
@@ -23,6 +23,12 @@ import { globalRetryQueue } from "./global";
 
 /** Vertex AI Gemini model used for the content filter. */
 const CONTENT_FILTER_MODEL = "gemini-3.8-flash";
+
+/**
+ * Vertex AI location for the content filter. Current Gemini models are only
+ * served from the global endpoint, not from regional ones like us-central1.
+ */
+const CONTENT_FILTER_LOCATION = "global";
 
 /**
  * Creates a data URL from an image file
@@ -135,12 +141,7 @@ export async function checkImageContent(
   const dataUrl = createImageDataUrl(imageBuffer, contentType);
 
   const ai = genkit({
-    plugins: [
-      vertexAI({
-        location: process.env.LOCATION ?? "us-central1",
-        models: [CONTENT_FILTER_MODEL],
-      }),
-    ],
+    plugins: [vertexAI({ location: CONTENT_FILTER_LOCATION })],
   });
 
   /** One Gemini moderation call (no retries). */
@@ -169,7 +170,7 @@ export async function checkImageContent(
 
     try {
       const result = await ai.generate({
-        model: gemini(CONTENT_FILTER_MODEL),
+        model: vertexAI.model(CONTENT_FILTER_MODEL),
         messages: [
           {
             role: "user",

@@ -2,6 +2,8 @@
 
 fix: switch the content filter from the retired `gemini-2.5-flash` model to `gemini-3.8-flash`
 
+chore: switch the content filter from the `vertexai` Genkit plugin to `google-genai`, and call Vertex AI through its global endpoint (current Gemini models are not served from regional endpoints)
+
 ## Version 0.3.7
 
 fix: update dependencies to address security vulnerabilities
