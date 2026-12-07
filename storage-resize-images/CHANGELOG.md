@@ -1,5 +1,7 @@
 ## Version 0.3.8
 
+**Important:** the content filter's Gemini requests now go through Vertex AI's global endpoint, so Google may process them outside the extension's region (`LOCATION`). The function itself still runs in `LOCATION`.
+
 fix: switch the content filter from the retired `gemini-2.5-flash` model to `gemini-3.8-flash`
 
 fix: raise the custom filter prompt's output token limit from 100 to 1024, so Gemini 3.8 Flash's thinking can't cut the answer off and let a blocked image through
