@@ -14,6 +14,15 @@
  * limitations under the License.
  */
 
+/**
+ * Returns a copy of the config that is safe to log, with secret params
+ * (such as the Google AI API key) replaced by a placeholder.
+ */
+export const obfuscateConfig = (config: Record<string, any> = {}) => ({
+  ...config,
+  ...(config.googleAIAPIKey ? { googleAIAPIKey: "********" } : {}),
+});
+
 export const messages = {
   backfillComplete: (successCount: number, errorCount: number) =>
     `Finshed backfilling translations. ${successCount} translations succeeded, ${errorCount} errors.`,
@@ -40,7 +49,7 @@ export const messages = {
     "The `Input` and `Output` field names must be different for this extension to function correctly",
   init: (config = {}) => [
     "Initializing extension with the parameter values",
-    config,
+    obfuscateConfig(config),
   ],
   inputFieldNameIsOutputPath: () =>
     "The `Input` field name must not be the same as an `Output` path for this extension to function correctly",
@@ -54,7 +63,7 @@ export const messages = {
     `Found existing translation to ${lang}, skipping.`,
   start: (config = {}) => [
     "Started execution of extension with configuration",
-    config,
+    obfuscateConfig(config),
   ],
   translateInputString: (string: string, language: string) =>
     `Translating string: '${string}' into language(s): '${language}'`,
