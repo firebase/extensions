@@ -124,17 +124,21 @@ A value that contains `#` may need quotes in `.env`; see
 ## Retired models
 
 Any Gemini model id works. If `MODEL` names a retired model, the kit calls its
-replacement instead, so an older `.env` keeps working:
+replacement instead and logs a warning when the function starts, so an older
+`.env` keeps working. A `-00N` version suffix is ignored when matching.
 
 | `MODEL` in `.env` | Model called |
 |---|---|
-| `gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-2.0-flash`, `gemini-2.0-flash-001`, `gemini-1.5-flash`, `gemini-1.5-pro`, `gemini-3-pro-preview`, `gemini-3-pro-image-preview` | `gemini-3.8-flash` |
-| `gemini-2.5-flash-lite`, `gemini-2.0-flash-lite` | `gemini-3.5-flash-lite` |
+| `gemini-pro`, `gemini-pro-vision`, `gemini-1.0-pro*`, `gemini-1.5-pro*`, `gemini-1.5-flash*`, `gemini-2.0-flash*`, `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-3-pro-preview` | `gemini-3.8-flash` |
+| The `flash-lite` and `flash-8b` variants of those | `gemini-3.5-flash-lite` |
+| `gemini-3.6-flash`, on Vertex AI only (Google AI still serves it) | `gemini-3.8-flash` |
 
-On Vertex AI, current Gemini models are only served from the `global`, `us`
-and `eu` locations. If your `.env` sets `VERTEX_AI_MODEL_LOCATION` to `null`
-or a single region such as `us-central1`, change it to `global`, or every
-request fails.
+On Vertex AI, the replacement models are only served from the `global`, `us`
+and `eu` locations. When a model is replaced and `VERTEX_AI_MODEL_LOCATION` is
+a single region (or `null`, which resolves to the function's region), the kit
+calls `us` for `us-*` regions, `eu` for `europe-*` regions and `global` for
+any other region. A model that is not replaced keeps its location, so a current
+model with a single-region location still fails: set `global`, `us` or `eu`.
 
 ## Multiple instances
 

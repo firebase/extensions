@@ -23,6 +23,8 @@ import type {
   HarmCategory as GoogleAIHarmCategory,
 } from "@google/generative-ai";
 import type { Expression } from "firebase-functions/params";
+import { logger } from "./logger";
+import { replacementModelLocation, resolveGeminiModel } from "./models";
 
 /** The type returned by `defineSecret` (not exported by name from the module). */
 type SecretParam = ReturnType<
@@ -33,33 +35,6 @@ type SecretParam = ReturnType<
 export enum GenerativeAIProvider {
   GOOGLE_AI = "google-ai",
   VERTEX_AI = "vertex-ai",
-}
-
-/** The model used when none is set. */
-export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
-
-/**
- * Gemini models that have been retired, mapped to the model that replaces them.
- * An existing `.env` may still name one of these, so swap it for a model that
- * works.
- */
-export const RETIRED_GEMINI_MODELS: Record<string, string> = {
-  "gemini-1.5-flash": "gemini-3.8-flash",
-  "gemini-1.5-pro": "gemini-3.8-flash",
-  "gemini-2.0-flash": "gemini-3.8-flash",
-  "gemini-2.0-flash-001": "gemini-3.8-flash",
-  "gemini-2.0-flash-lite": "gemini-3.5-flash-lite",
-  "gemini-2.5-flash": "gemini-3.8-flash",
-  "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
-  "gemini-2.5-pro": "gemini-3.8-flash",
-  "gemini-3-pro-preview": "gemini-3.8-flash",
-  "gemini-3-pro-image-preview": "gemini-3.8-flash",
-};
-
-/** Returns the model to call: the default when unset, else any replacement. */
-export function resolveGeminiModel(model?: string): string {
-  if (!model) return DEFAULT_GEMINI_MODEL;
-  return RETIRED_GEMINI_MODELS[model] ?? model;
 }
 
 /**
@@ -255,12 +230,32 @@ export function resolveConfig(
   }
   const safetySettings = config.safetySettings ?? [];
   validateSafetySettings(safetySettings);
-  const model = resolveGeminiModel(config.model);
+  const model = resolveGeminiModel(config.model, provider);
+  const modelReplaced = model !== config.model;
+  const configuredModelLocation = resolveVertexLocation(
+    config.vertexModelLocation
+  );
+  // A retired model's replacement may not be served from the old location.
+  const modelLocation =
+    modelReplaced && provider === GenerativeAIProvider.VERTEX_AI
+      ? replacementModelLocation(configuredModelLocation)
+      : configuredModelLocation;
+
+  if (modelReplaced) {
+    logger.warn(
+      `Model '${config.model}' is retired or no longer available, using '${model}' instead` +
+        (modelLocation !== configuredModelLocation
+          ? ` in Vertex AI location '${modelLocation}'.`
+          : ".") +
+        " Reconfigure the extension to choose a model."
+    );
+  }
+
   return {
     provider,
     vertex: {
       model,
-      modelLocation: resolveVertexLocation(config.vertexModelLocation),
+      modelLocation,
     },
     googleAi: {
       model,

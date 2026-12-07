@@ -23,11 +23,8 @@
 import { declaredParams } from "firebase-functions/params";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { configFromEnv } from "../src/config";
-import {
-  DEFAULT_GEMINI_MODEL,
-  RETIRED_GEMINI_MODELS,
-  resolveConfig,
-} from "../src/export-config";
+import { resolveConfig } from "../src/export-config";
+import { DEFAULT_GEMINI_MODEL, resolveGeminiModel } from "../src/models";
 
 function declaration(name: string) {
   const param = declaredParams.find((candidate) => candidate.name === name);
@@ -183,7 +180,9 @@ describe("model and location defaults", () => {
   test("MODEL defaults to the model the runtime falls back to", () => {
     expect(declaration("MODEL").default).toBe(DEFAULT_GEMINI_MODEL);
     expect(DEFAULT_GEMINI_MODEL).toBe("gemini-3.8-flash");
-    expect(RETIRED_GEMINI_MODELS).not.toHaveProperty(DEFAULT_GEMINI_MODEL);
+    expect(resolveGeminiModel(DEFAULT_GEMINI_MODEL, "vertex-ai")).toBe(
+      DEFAULT_GEMINI_MODEL
+    );
   });
 
   test("VERTEX_AI_MODEL_LOCATION defaults to global and offers us and eu", () => {

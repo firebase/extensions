@@ -21,7 +21,6 @@ import {
   select,
 } from "firebase-functions/params";
 import {
-  DEFAULT_GEMINI_MODEL,
   DEFAULT_VERTEX_LOCATION,
   type DeployTimeOptions,
   type GenaiChatbotConfig,
@@ -29,6 +28,7 @@ import {
   getProjectId,
   type SafetySetting,
 } from "./export-config";
+import { DEFAULT_GEMINI_MODEL } from "./models";
 
 const GENERATIVE_AI_PROVIDER_OPTIONS = ["google-ai", "vertex-ai"] as const;
 const VERTEX_MODEL_LOCATION_OPTIONS = [
@@ -117,7 +117,7 @@ const params = {
   model: defineString("MODEL", {
     label: "Gemini model",
     description:
-      "Input the name of the Gemini model you would like to use. To view available models for each provider, see: [Vertex AI Gemini models](https://cloud.google.com/vertex-ai/docs/generative-ai/learn/models), [Google AI Gemini models](https://ai.google.dev/models/gemini). Note: On Vertex AI, Gemini 3.x models (including the default 'gemini-3.8-flash') and any models in preview are only served from the 'global', 'us' and 'eu' endpoints, so Vertex AI Model Location must be set to one of those - a single region such as 'us-central1' will fail. Note: Gemini 3.x deprecates the Temperature, Nucleus sampling probability and Sampling strategy parameters below; custom values are ignored.",
+      "Input the name of the Gemini model you would like to use, for example 'gemini-3.8-flash' (default, good quality at low cost), 'gemini-3.5-flash-lite' (lowest cost), 'gemini-4-carbon' (most capable) or 'gemini-4-neon' (faster than Gemini 4 Carbon). To view available models for each provider, see: [Vertex AI Gemini models](https://cloud.google.com/vertex-ai/docs/generative-ai/learn/models), [Google AI Gemini models](https://ai.google.dev/models/gemini). If the model you set has been retired, the extension uses its replacement instead and logs a warning. Note: On Vertex AI, current Gemini models (including the default 'gemini-3.8-flash' and the Gemini 4 models) and any models in preview are only served from the 'global', 'us' and 'eu' endpoints, so Vertex AI Model Location must be set to one of those - a single region such as 'us-central1' will fail. Note: Gemini 3.x and Gemini 4 models deprecate the Temperature, Nucleus sampling probability and Sampling strategy parameters below; custom values are ignored.",
     default: DEFAULT_GEMINI_MODEL,
     // `required: true` in the extension, plus its validation, kept verbatim.
     input: {
@@ -133,7 +133,7 @@ const params = {
   vertexModelLocation: defineString("VERTEX_AI_MODEL_LOCATION", {
     label: "Vertex AI Model Location",
     description:
-      "If you are using Vertex AI as your provider, which location should be used for the Vertex AI API? This can differ from the Cloud Functions location.\nDefaults to 'Global'. Gemini 3.x models, including the default 'gemini-3.8-flash', and any models in preview are only served from the 'global', 'us' and 'eu' endpoints - a single region such as 'us-central1' returns an error for those models. Only pick a single region if the model you selected is served there. See [available locations](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations).",
+      "If you are using Vertex AI as your provider, which location should be used for the Vertex AI API? This can differ from the Cloud Functions location.\nDefaults to 'Global'. Current Gemini models, including the default 'gemini-3.8-flash' and the Gemini 4 models, and any models in preview are only served from the 'global', 'us' and 'eu' endpoints - a single region such as 'us-central1' returns an error for those models. Only pick a single region if the model you selected is served there. See [available locations](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations).",
 
     default: DEFAULT_VERTEX_LOCATION,
     input: select({

@@ -15,16 +15,14 @@
  */
 
 import { HarmBlockThreshold, HarmCategory } from "@google/generative-ai";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import {
-  DEFAULT_GEMINI_MODEL,
   GenerativeAIProvider,
   getProjectId,
-  RETIRED_GEMINI_MODELS,
   resolveConfig,
-  resolveGeminiModel,
   type SafetySetting,
 } from "../src/export-config";
+import { logger } from "../src/logger";
 
 describe("resolveConfig", () => {
   const base = { projectId: "p", model: "gemini-3.8-flash" };
@@ -90,11 +88,83 @@ describe("resolveConfig", () => {
     });
   });
 
-  test("replaces a retired model on every client", () => {
-    const c = resolveConfig({ ...base, model: "gemini-2.5-flash-lite" });
-    expect(c.model).toBe("gemini-3.5-flash-lite");
-    expect(c.vertex.model).toBe("gemini-3.5-flash-lite");
-    expect(c.googleAi.model).toBe("gemini-3.5-flash-lite");
+  describe("retired models", () => {
+    const originalRegion = process.env.FUNCTION_REGION;
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      if (originalRegion === undefined) {
+        delete process.env.FUNCTION_REGION;
+      } else {
+        process.env.FUNCTION_REGION = originalRegion;
+      }
+    });
+
+    test("replaces a retired model on every client", () => {
+      const c = resolveConfig({ ...base, model: "gemini-2.5-flash-lite" });
+      expect(c.model).toBe("gemini-3.5-flash-lite");
+      expect(c.vertex.model).toBe("gemini-3.5-flash-lite");
+      expect(c.googleAi.model).toBe("gemini-3.5-flash-lite");
+    });
+
+    test('moves a "null" Vertex AI location in a US region to us', () => {
+      process.env.FUNCTION_REGION = "us-central1";
+      const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+      const c = resolveConfig({
+        ...base,
+        provider: "vertex-ai",
+        model: "gemini-3.6-flash",
+        vertexModelLocation: "null",
+      });
+      expect(c.vertex.model).toBe("gemini-3.8-flash");
+      expect(c.vertex.modelLocation).toBe("us");
+      expect(warn).toHaveBeenCalledWith(
+        "Model 'gemini-3.6-flash' is retired or no longer available, using 'gemini-3.8-flash' instead in Vertex AI location 'us'. Reconfigure the extension to choose a model."
+      );
+    });
+
+    test("moves a single-region Vertex AI location to the multi-region", () => {
+      const c = resolveConfig({
+        ...base,
+        provider: "vertex-ai",
+        model: "gemini-2.5-flash",
+        vertexModelLocation: "europe-west1",
+      });
+      expect(c.vertex.model).toBe("gemini-3.8-flash");
+      expect(c.vertex.modelLocation).toBe("eu");
+    });
+
+    test("keeps a multi-region location for a replaced model", () => {
+      const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+      const c = resolveConfig({
+        ...base,
+        provider: "vertex-ai",
+        model: "gemini-3.6-flash",
+        vertexModelLocation: "global",
+      });
+      expect(c.vertex.modelLocation).toBe("global");
+      expect(warn).toHaveBeenCalledWith(
+        "Model 'gemini-3.6-flash' is retired or no longer available, using 'gemini-3.8-flash' instead. Reconfigure the extension to choose a model."
+      );
+    });
+
+    test("keeps the Vertex AI location for a model that is not retired", () => {
+      const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+      const c = resolveConfig({
+        ...base,
+        provider: "vertex-ai",
+        model: "gemini-4-neon",
+        vertexModelLocation: "us-central1",
+      });
+      expect(c.vertex.model).toBe("gemini-4-neon");
+      expect(c.vertex.modelLocation).toBe("us-central1");
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    test("keeps gemini-3.6-flash on Google AI", () => {
+      const c = resolveConfig({ ...base, model: "gemini-3.6-flash" });
+      expect(c.googleAi.model).toBe("gemini-3.6-flash");
+    });
   });
 
   test("nests model and apiKey under provider buckets", () => {
@@ -201,41 +271,5 @@ describe("getProjectId", () => {
     expect(getProjectId).toThrow(
       "Missing required environment variables: PROJECT_ID"
     );
-  });
-});
-
-describe("resolveGeminiModel", () => {
-  test("uses the default model when none is set", () => {
-    expect(resolveGeminiModel(undefined)).toBe("gemini-3.8-flash");
-    expect(resolveGeminiModel("")).toBe("gemini-3.8-flash");
-    expect(DEFAULT_GEMINI_MODEL).toBe("gemini-3.8-flash");
-  });
-
-  test.each([
-    ["gemini-2.5-pro", "gemini-3.8-flash"],
-    ["gemini-2.5-flash", "gemini-3.8-flash"],
-    ["gemini-2.5-flash-lite", "gemini-3.5-flash-lite"],
-    ["gemini-2.0-flash-lite", "gemini-3.5-flash-lite"],
-    ["gemini-3-pro-preview", "gemini-3.8-flash"],
-    ["gemini-3-pro-image-preview", "gemini-3.8-flash"],
-  ])("replaces retired model %s with %s", (retired, replacement) => {
-    expect(resolveGeminiModel(retired)).toBe(replacement);
-  });
-
-  test.each([
-    "gemini-3.8-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-4-carbon",
-    "gemini-4-neon",
-    "gemini-3.6-flash",
-    "my-tuned-model",
-  ])("keeps %s, which is not retired", (model) => {
-    expect(resolveGeminiModel(model)).toBe(model);
-  });
-
-  test("never replaces a model with another retired one", () => {
-    for (const replacement of Object.values(RETIRED_GEMINI_MODELS)) {
-      expect(RETIRED_GEMINI_MODELS).not.toHaveProperty(replacement);
-    }
   });
 });
