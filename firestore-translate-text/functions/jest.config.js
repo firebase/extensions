@@ -31,7 +31,10 @@ module.exports = {
   },
   preset: "ts-jest",
   setupFiles: ["<rootDir>/__tests__/jest.setup.ts"],
-  testMatch: ["**/__tests__/unit/translateMultipleBackfill.test.ts"],
+  testMatch: [
+    "**/__tests__/unit/translateMultipleBackfill.test.ts",
+    "**/__tests__/unit/messages.test.ts",
+  ],
   moduleNameMapper: {
     "firebase-admin/eventarc":
       "<rootDir>/node_modules/firebase-admin/lib/eventarc",
