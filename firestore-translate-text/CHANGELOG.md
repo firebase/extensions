@@ -1,6 +1,6 @@
 ## Version 0.1.32
 
-fix: stop logging the Google AI API key in plaintext. Previous versions wrote the `Google AI API Key` param value to Cloud Logging when the extension started and on every translation. If you use the Gemini (Google AI) translation provider, we recommend rotating your API key in [Google AI Studio](https://aistudio.google.com/apikey), updating the extension with the new key, and deleting the old one.
+fix: stop logging the Google AI API key. If you use the Google AI provider, we recommend rotating your API key.
 
 ## Version 0.1.31
 
