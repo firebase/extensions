@@ -20,7 +20,7 @@
  */
 export const obfuscateConfig = (config: Record<string, any> = {}) => ({
   ...config,
-  ...(config.googleAIAPIKey ? { googleAIAPIKey: "********" } : {}),
+  ...(config?.googleAIAPIKey ? { googleAIAPIKey: "********" } : {}),
 });
 
 export const messages = {
