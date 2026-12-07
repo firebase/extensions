@@ -15,9 +15,7 @@
  */
 
 /**
- * Parity with the extension's `__tests__/content-filter.test.ts`. The
- * extension imports `HarmBlockThreshold` from `@google-cloud/vertexai`; the
- * kit's thresholds are plain string literals, so they are written out here.
+ * Parity with the extension's `__tests__/content-filter.test.ts`.
  */
 
 import * as path from "node:path";
@@ -35,11 +33,13 @@ vi.mock("genkit", () => ({
   },
 }));
 
-vi.mock("@genkit-ai/vertexai", () => ({
-  __esModule: true,
-  default: vi.fn(),
-  gemini: vi.fn((version: string) => ({ name: `vertexai/${version}` })),
-}));
+// Mock the google-genai Vertex AI plugin
+vi.mock("@genkit-ai/google-genai", () => {
+  const vertexAI = Object.assign(vi.fn(), {
+    model: vi.fn((name: string) => ({ name: `vertexai/${name}` })),
+  });
+  return { __esModule: true, vertexAI };
+});
 
 vi.mock("../src/logs", () => ({
   contentFilterBlocked: vi.fn(),
@@ -49,12 +49,11 @@ vi.mock("../src/logs", () => ({
   retryScheduled: vi.fn(),
 }));
 
-import vertexAI from "@genkit-ai/vertexai";
+import { vertexAI } from "@genkit-ai/google-genai";
 import { checkImageContent } from "../src/content-filter";
 import * as log from "../src/logs";
 
 const imagePath = path.join(__dirname, "fixtures", "gun-image.png");
-const LOCATION = "us-central1";
 
 describe("checkImageContent with mocks", () => {
   beforeEach(() => {
@@ -66,19 +65,13 @@ describe("checkImageContent with mocks", () => {
   });
 
   it("should return true when filter level is OFF and no custom prompt", async () => {
-    const result = await checkImageContent(
-      imagePath,
-      null,
-      null,
-      "image/png",
-      LOCATION
-    );
+    const result = await checkImageContent(imagePath, null, null, "image/png");
 
     expect(genkitMock).not.toHaveBeenCalled();
     expect(result).toBe(true);
   });
 
-  it("should fall back to us-central1 when no region is available", async () => {
+  it("should call Vertex AI through the global endpoint", async () => {
     const result = await checkImageContent(
       imagePath,
       "BLOCK_ONLY_HIGH",
@@ -87,23 +80,7 @@ describe("checkImageContent with mocks", () => {
     );
 
     expect(result).toBe(true);
-    expect(vi.mocked(vertexAI)).toHaveBeenCalledWith(
-      expect.objectContaining({ location: "us-central1" })
-    );
-  });
-
-  it("should pass an explicit region through to the Vertex AI plugin", async () => {
-    await checkImageContent(
-      imagePath,
-      "BLOCK_ONLY_HIGH",
-      null,
-      "image/png",
-      "europe-west1"
-    );
-
-    expect(vi.mocked(vertexAI)).toHaveBeenCalledWith(
-      expect.objectContaining({ location: "europe-west1" })
-    );
+    expect(vi.mocked(vertexAI)).toHaveBeenCalledWith({ location: "global" });
   });
 
   it("should return true when the API response is positive", async () => {
@@ -116,8 +93,7 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       "BLOCK_MEDIUM_AND_ABOVE",
       null,
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     expect(genkitMock).toHaveBeenCalled();
@@ -135,8 +111,7 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       "BLOCK_LOW_AND_ABOVE",
       "Is this image containing inappropriate content?",
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     expect(genkitMock).toHaveBeenCalled();
@@ -155,8 +130,7 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       "BLOCK_LOW_AND_ABOVE",
       "Is this image containing inappropriate content?",
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     expect(result).toBe(true);
@@ -174,7 +148,6 @@ describe("checkImageContent with mocks", () => {
       "BLOCK_MEDIUM_AND_ABOVE",
       null,
       "image/png",
-      LOCATION,
       1
     );
 
@@ -194,7 +167,6 @@ describe("checkImageContent with mocks", () => {
         "BLOCK_MEDIUM_AND_ABOVE",
         null,
         "image/png",
-        LOCATION,
         1
       )
     ).rejects.toThrow("API failure");
@@ -211,15 +183,14 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       "BLOCK_MEDIUM_AND_ABOVE",
       null,
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     expect(mockGenerate).toHaveBeenCalled();
     const callArgs = mockGenerate.mock.calls[0][0];
 
     expect(callArgs.model?.name ?? callArgs.model).toBe(
-      "vertexai/gemini-2.5-flash"
+      "vertexai/gemini-3.8-flash"
     );
     expect(callArgs.messages[0].role).toBe("user");
     expect(callArgs.messages[0].content[0].text).toBe(
@@ -263,15 +234,14 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       "BLOCK_MEDIUM_AND_ABOVE",
       customPrompt,
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     expect(mockGenerate).toHaveBeenCalled();
     const callArgs = mockGenerate.mock.calls[0][0];
 
     expect(callArgs.messages[0].content[0].text).toContain(customPrompt);
-    expect(callArgs.config.maxOutputTokens).toBe(100);
+    expect(callArgs.config.maxOutputTokens).toBe(1024);
     expect(callArgs.output?.format).toBe("json");
   });
 
@@ -285,8 +255,7 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       null,
       "Does this image contain a weapon?",
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     const callArgs = mockGenerate.mock.calls[0][0];
@@ -307,8 +276,7 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       "BLOCK_LOW_AND_ABOVE",
       null,
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     expect(mockGenerate).toHaveBeenCalled();
@@ -323,8 +291,7 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       "BLOCK_ONLY_HIGH",
       null,
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     expect(mockGenerate).toHaveBeenCalled();
@@ -361,8 +328,7 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       "BLOCK_LOW_AND_ABOVE",
       "Is this image inappropriate?",
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     expect(result).toBe(false);
@@ -390,8 +356,7 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       "BLOCK_LOW_AND_ABOVE",
       "Is this image inappropriate?",
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     expect(result).toBe(false);
@@ -417,8 +382,7 @@ describe("checkImageContent with mocks", () => {
       imagePath,
       "BLOCK_LOW_AND_ABOVE",
       "prompt",
-      "image/png",
-      LOCATION
+      "image/png"
     );
 
     expect(result).toBe(false);
@@ -440,7 +404,6 @@ describe("checkImageContent with mocks", () => {
         "BLOCK_LOW_AND_ABOVE",
         "prompt",
         "image/png",
-        LOCATION,
         3
       )
     ).rejects.toThrow("ECONNRESET");

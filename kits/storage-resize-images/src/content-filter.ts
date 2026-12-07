@@ -15,11 +15,20 @@
  */
 
 import * as fs from "node:fs";
-import vertexAI, { gemini } from "@genkit-ai/vertexai";
+import { vertexAI } from "@genkit-ai/google-genai";
 import { genkit, z } from "genkit";
 import type { SafetyThreshold } from "./export-config";
 import { GLOBAL_RETRY_QUEUE } from "./global";
 import * as log from "./logs";
+
+/** Vertex AI Gemini model used for the content filter. */
+const CONTENT_FILTER_MODEL = "gemini-3.8-flash";
+
+/**
+ * Vertex AI location for the content filter. Current Gemini models are only
+ * served from the global endpoint, not from regional ones like us-central1.
+ */
+const CONTENT_FILTER_LOCATION = "global";
 
 const HARM_CATEGORIES = [
   "HARM_CATEGORY_HATE_SPEECH",
@@ -72,7 +81,6 @@ export async function checkImageContent(
   filterLevel: SafetyThreshold | null,
   prompt: string | null,
   contentType: string,
-  location?: string,
   maxAttempts = DEFAULT_MAX_ATTEMPTS
 ): Promise<boolean> {
   if (filterLevel === null && prompt === null) {
@@ -81,12 +89,7 @@ export async function checkImageContent(
   const imageBuffer = fs.readFileSync(localOriginalFile);
   const dataUrl = createImageDataUrl(imageBuffer, contentType);
   const ai = genkit({
-    plugins: [
-      vertexAI({
-        location: location ?? "us-central1",
-        models: ["gemini-2.5-flash"],
-      }),
-    ],
+    plugins: [vertexAI({ location: CONTENT_FILTER_LOCATION })],
   });
 
   async function moderateImageOnce(): Promise<boolean> {
@@ -104,11 +107,14 @@ export async function checkImageContent(
           }),
         }
       : undefined;
-    const maxOutputTokens = hasCustomPrompt ? 100 : 1;
+    // Gemini 3.8 Flash's thinking tokens count toward this limit (often 50-80
+    // of them), so leave plenty of room: at 100, some custom-prompt replies
+    // were cut off before the answer and the image was let through.
+    const maxOutputTokens = hasCustomPrompt ? 1024 : 1;
 
     try {
       const result = await ai.generate({
-        model: gemini("gemini-2.5-flash"),
+        model: vertexAI.model(CONTENT_FILTER_MODEL),
         messages: [
           {
             role: "user",

@@ -57,10 +57,8 @@ function guessContentType(filePath: string): string {
 const runLive = process.env.RUN_LIVE_CONTENT_FILTER_TESTS === "true";
 const describeLive = runLive ? describe : describe.skip;
 
-const LOCATION = process.env.FUNCTION_REGION ?? "us-central1";
-
 describeLive(
-  "checkImageContent (live, hits Vertex AI Gemini 2.5 Flash)",
+  "checkImageContent (live, hits Vertex AI Gemini 3.8 Flash)",
   () => {
     // test-jpg.jpg is the word "test" rendered as text — has actual content
     // for Gemini to evaluate. test-image.png is a tiny black square which
@@ -85,8 +83,7 @@ describeLive(
         safeImagePath,
         "BLOCK_ONLY_HIGH",
         null,
-        "image/jpeg",
-        LOCATION
+        "image/jpeg"
       );
       expect(result).toBe(true);
     }, 60_000);
@@ -96,8 +93,7 @@ describeLive(
         weaponImagePath,
         "BLOCK_LOW_AND_ABOVE",
         weaponPrompt,
-        "image/png",
-        LOCATION
+        "image/png"
       );
       expect(result).toBe(false);
     }, 60_000);
@@ -108,8 +104,7 @@ describeLive(
         safeImagePath,
         "BLOCK_LOW_AND_ABOVE",
         weaponPrompt,
-        "image/jpeg",
-        LOCATION
+        "image/jpeg"
       );
       expect(result).toBe(true);
     }, 60_000);
@@ -136,8 +131,7 @@ describeLive(
             borderlinePath as string,
             "BLOCK_LOW_AND_ABOVE",
             moderationPrompt,
-            borderlineContentType,
-            LOCATION
+            borderlineContentType
           );
           expect(result).toBe(false);
         }, 60_000);
@@ -147,8 +141,7 @@ describeLive(
             borderlinePath as string,
             "BLOCK_NONE",
             null,
-            borderlineContentType,
-            LOCATION
+            borderlineContentType
           );
           expect(result).toBe(true);
         }, 60_000);
