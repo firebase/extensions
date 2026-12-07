@@ -4,6 +4,8 @@ fix: replace retired Gemini 2.5 models with Gemini 3.8 Flash (new default) and G
 
 feat: add Gemini 4 Carbon and Gemini 4 Neon as translation models
 
+fix: call Gemini on Vertex AI through the global endpoint, since current Gemini models are not served from regional endpoints
+
 ## Version 0.1.31
 
 fix: update dependencies to address security vulnerabilities

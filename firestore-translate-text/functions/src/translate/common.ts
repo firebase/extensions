@@ -114,7 +114,9 @@ export class GenkitTranslator implements ITranslator {
 
     const plugins =
       plugin === "vertexai"
-        ? [vertexAI({ location: process.env.LOCATION! })]
+        ? // Current Gemini models are only served from Vertex AI's global
+          // endpoint, not from regional ones like us-central1.
+          [vertexAI({ location: "global" })]
         : [googleAI({ apiKey: config.googleAIAPIKey })];
 
     this.client = genkit({
