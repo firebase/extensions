@@ -35,6 +35,33 @@ export enum GenerativeAIProvider {
   VERTEX_AI = "vertex-ai",
 }
 
+/** The model used when none is set. */
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+
+/**
+ * Gemini models that have been retired, mapped to the model that replaces them.
+ * An existing `.env` may still name one of these, so swap it for a model that
+ * works.
+ */
+export const RETIRED_GEMINI_MODELS: Record<string, string> = {
+  "gemini-1.5-flash": "gemini-3.8-flash",
+  "gemini-1.5-pro": "gemini-3.8-flash",
+  "gemini-2.0-flash": "gemini-3.8-flash",
+  "gemini-2.0-flash-001": "gemini-3.8-flash",
+  "gemini-2.0-flash-lite": "gemini-3.5-flash-lite",
+  "gemini-2.5-flash": "gemini-3.8-flash",
+  "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
+  "gemini-2.5-pro": "gemini-3.8-flash",
+  "gemini-3-pro-preview": "gemini-3.8-flash",
+  "gemini-3-pro-image-preview": "gemini-3.8-flash",
+};
+
+/** Returns the model to call: the default when unset, else any replacement. */
+export function resolveGeminiModel(model?: string): string {
+  if (!model) return DEFAULT_GEMINI_MODEL;
+  return RETIRED_GEMINI_MODELS[model] ?? model;
+}
+
 /**
  * A model safety setting. Category and threshold are typed against both pinned
  * SDKs' enums as string-literal unions, so enum members and plain string
@@ -76,9 +103,12 @@ export interface GenaiChatbotConfig {
   provider?: GenerativeAIProvider | "google-ai" | "vertex-ai";
   /** API key for the `google-ai` provider. */
   apiKey?: string;
-  /** Model id, e.g. `gemini-2.5-flash`. */
+  /** Model id, e.g. `gemini-3.8-flash`. Retired ids are swapped for their replacement. */
   model: string;
-  /** Vertex AI model location. */
+  /**
+   * Vertex AI model location. Defaults to `global`; `"null"` means the
+   * function's own region.
+   */
   vertexModelLocation?: string;
   /** GCP project id. */
   projectId: string;
@@ -183,22 +213,29 @@ export function getProjectId(): string {
 const DEFAULT_COLLECTION = "generate";
 
 /**
- * Resolves the Vertex AI location: an explicit setting wins, otherwise the
- * function's own region. With neither, the location is left unset for each
- * client to default in its own way.
+ * The Vertex AI location used when none is set. Current Gemini models are only
+ * served from the `global` endpoint, not from single regions like `us-central1`.
+ */
+export const DEFAULT_VERTEX_LOCATION = "global";
+
+/**
+ * Resolves the Vertex AI location: an explicit setting wins, otherwise
+ * {@link DEFAULT_VERTEX_LOCATION}.
  *
- * `FUNCTION_REGION` is injected by the Firebase CLI on every deployed function
- * and is a reserved key, so it cannot be set by hand; it is absent in the
- * emulator and when the package is used as a library.
- *
- * `"null"` is the extension's sentinel for "same as the function", and reaches
- * here from a config assembled by hand out of a copied `.env`.
+ * `"null"` is the extension's sentinel for "same as the function", and resolves
+ * to the function's own region. `FUNCTION_REGION` is injected by the Firebase
+ * CLI on every deployed function and is a reserved key, so it cannot be set by
+ * hand; it is absent in the emulator and when the package is used as a
+ * library, where the location is left unset for each client to default in its
+ * own way.
  */
 function resolveVertexLocation(
   configured: string | undefined
 ): string | undefined {
-  const explicit = configured === "null" ? undefined : configured;
-  return explicit || process.env.FUNCTION_REGION || undefined;
+  if (configured === "null") {
+    return process.env.FUNCTION_REGION || undefined;
+  }
+  return configured || DEFAULT_VERTEX_LOCATION;
 }
 
 /**
@@ -218,17 +255,18 @@ export function resolveConfig(
   }
   const safetySettings = config.safetySettings ?? [];
   validateSafetySettings(safetySettings);
+  const model = resolveGeminiModel(config.model);
   return {
     provider,
     vertex: {
-      model: config.model,
+      model,
       modelLocation: resolveVertexLocation(config.vertexModelLocation),
     },
     googleAi: {
-      model: config.model,
+      model,
       apiKey: config.apiKey,
     },
-    model: config.model,
+    model,
     context: config.context,
     projectId: config.projectId,
     collectionName: config.collectionName ?? DEFAULT_COLLECTION,

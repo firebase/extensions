@@ -55,7 +55,7 @@ const describeEmulator = process.env.FIRESTORE_EMULATOR_HOST
 
 const config = resolveConfig({
   projectId: "demo-test",
-  model: "gemini-2.5-flash",
+  model: "gemini-3.8-flash",
   apiKey: "test-key",
 });
 

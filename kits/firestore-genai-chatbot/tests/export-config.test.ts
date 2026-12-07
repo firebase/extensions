@@ -17,14 +17,17 @@
 import { HarmBlockThreshold, HarmCategory } from "@google/generative-ai";
 import { afterEach, describe, expect, test } from "vitest";
 import {
+  DEFAULT_GEMINI_MODEL,
   GenerativeAIProvider,
   getProjectId,
+  RETIRED_GEMINI_MODELS,
   resolveConfig,
+  resolveGeminiModel,
   type SafetySetting,
 } from "../src/export-config";
 
 describe("resolveConfig", () => {
-  const base = { projectId: "p", model: "gemini-2.5-flash" };
+  const base = { projectId: "p", model: "gemini-3.8-flash" };
 
   test("applies defaults", () => {
     const c = resolveConfig(base);
@@ -53,22 +56,25 @@ describe("resolveConfig", () => {
       }
     });
 
-    test("falls back to the function region", () => {
+    test("defaults to global", () => {
       process.env.FUNCTION_REGION = "europe-west4";
-      expect(resolveConfig(base).vertex.modelLocation).toBe("europe-west4");
+      expect(resolveConfig(base).vertex.modelLocation).toBe("global");
     });
 
-    test("stays unset with no function region", () => {
-      delete process.env.FUNCTION_REGION;
-      expect(resolveConfig(base).vertex.modelLocation).toBeUndefined();
-    });
-
-    test('treats the extension\'s "null" sentinel as unset', () => {
+    test('resolves the extension\'s "null" sentinel to the function region', () => {
       process.env.FUNCTION_REGION = "europe-west4";
       expect(
         resolveConfig({ ...base, vertexModelLocation: "null" }).vertex
           .modelLocation
       ).toBe("europe-west4");
+    });
+
+    test('leaves "null" unset with no function region', () => {
+      delete process.env.FUNCTION_REGION;
+      expect(
+        resolveConfig({ ...base, vertexModelLocation: "null" }).vertex
+          .modelLocation
+      ).toBeUndefined();
     });
 
     test("an explicit location wins over the function region", () => {
@@ -84,10 +90,17 @@ describe("resolveConfig", () => {
     });
   });
 
+  test("replaces a retired model on every client", () => {
+    const c = resolveConfig({ ...base, model: "gemini-2.5-flash-lite" });
+    expect(c.model).toBe("gemini-3.5-flash-lite");
+    expect(c.vertex.model).toBe("gemini-3.5-flash-lite");
+    expect(c.googleAi.model).toBe("gemini-3.5-flash-lite");
+  });
+
   test("nests model and apiKey under provider buckets", () => {
     const c = resolveConfig({ ...base, apiKey: "secret" });
-    expect(c.vertex.model).toBe("gemini-2.5-flash");
-    expect(c.googleAi.model).toBe("gemini-2.5-flash");
+    expect(c.vertex.model).toBe("gemini-3.8-flash");
+    expect(c.googleAi.model).toBe("gemini-3.8-flash");
     expect(c.googleAi.apiKey).toBe("secret");
   });
 
@@ -188,5 +201,41 @@ describe("getProjectId", () => {
     expect(getProjectId).toThrow(
       "Missing required environment variables: PROJECT_ID"
     );
+  });
+});
+
+describe("resolveGeminiModel", () => {
+  test("uses the default model when none is set", () => {
+    expect(resolveGeminiModel(undefined)).toBe("gemini-3.8-flash");
+    expect(resolveGeminiModel("")).toBe("gemini-3.8-flash");
+    expect(DEFAULT_GEMINI_MODEL).toBe("gemini-3.8-flash");
+  });
+
+  test.each([
+    ["gemini-2.5-pro", "gemini-3.8-flash"],
+    ["gemini-2.5-flash", "gemini-3.8-flash"],
+    ["gemini-2.5-flash-lite", "gemini-3.5-flash-lite"],
+    ["gemini-2.0-flash-lite", "gemini-3.5-flash-lite"],
+    ["gemini-3-pro-preview", "gemini-3.8-flash"],
+    ["gemini-3-pro-image-preview", "gemini-3.8-flash"],
+  ])("replaces retired model %s with %s", (retired, replacement) => {
+    expect(resolveGeminiModel(retired)).toBe(replacement);
+  });
+
+  test.each([
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-4-carbon",
+    "gemini-4-neon",
+    "gemini-3.6-flash",
+    "my-tuned-model",
+  ])("keeps %s, which is not retired", (model) => {
+    expect(resolveGeminiModel(model)).toBe(model);
+  });
+
+  test("never replaces a model with another retired one", () => {
+    for (const replacement of Object.values(RETIRED_GEMINI_MODELS)) {
+      expect(RETIRED_GEMINI_MODELS).not.toHaveProperty(replacement);
+    }
   });
 });

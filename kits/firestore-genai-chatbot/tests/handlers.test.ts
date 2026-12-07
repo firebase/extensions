@@ -40,7 +40,7 @@ import { createProcessor, handleDocumentWrite } from "../src/handlers";
 function config(overrides: Record<string, unknown> = {}) {
   return resolveConfig({
     projectId: "project",
-    model: "gemini-2.5-flash",
+    model: "gemini-3.8-flash",
     apiKey: "test-key",
     ...overrides,
   });

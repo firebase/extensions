@@ -23,7 +23,11 @@
 import { declaredParams } from "firebase-functions/params";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { configFromEnv } from "../src/config";
-import { resolveConfig } from "../src/export-config";
+import {
+  DEFAULT_GEMINI_MODEL,
+  RETIRED_GEMINI_MODELS,
+  resolveConfig,
+} from "../src/export-config";
 
 function declaration(name: string) {
   const param = declaredParams.find((candidate) => candidate.name === name);
@@ -120,10 +124,15 @@ describe("select values inherited from the extension", () => {
     process.env.VERTEX_AI_MODEL_LOCATION = "null";
     process.env.FUNCTION_REGION = "europe-west4";
 
-    expect(configFromEnv().vertexModelLocation).toBeUndefined();
     expect(resolveConfig(configFromEnv()).vertex.modelLocation).toBe(
       "europe-west4"
     );
+  });
+
+  test("calls Vertex AI on the global endpoint when VERTEX_AI_MODEL_LOCATION is unset", () => {
+    process.env.FUNCTION_REGION = "europe-west4";
+
+    expect(resolveConfig(configFromEnv()).vertex.modelLocation).toBe("global");
   });
 
   test("reads an explicit VERTEX_AI_MODEL_LOCATION over the function region", () => {
@@ -163,5 +172,27 @@ describe("params the extension marks required", () => {
     expect(regex.source).toBe(/^[a-zA-Z0-9][a-zA-Z0-9.\-_/]*$/.source);
     expect(regex.test("gemini-2.5-flash")).toBe(true);
     expect(regex.test("gemini 2.5 flash")).toBe(false);
+  });
+});
+
+/**
+ * Matches the extension's current defaults: current Gemini models are only
+ * served from the Vertex AI `global`, `us` and `eu` endpoints.
+ */
+describe("model and location defaults", () => {
+  test("MODEL defaults to the model the runtime falls back to", () => {
+    expect(declaration("MODEL").default).toBe(DEFAULT_GEMINI_MODEL);
+    expect(DEFAULT_GEMINI_MODEL).toBe("gemini-3.8-flash");
+    expect(RETIRED_GEMINI_MODELS).not.toHaveProperty(DEFAULT_GEMINI_MODEL);
+  });
+
+  test("VERTEX_AI_MODEL_LOCATION defaults to global and offers us and eu", () => {
+    const location = declaration("VERTEX_AI_MODEL_LOCATION");
+    const values = (
+      location.input as { select: { options: Array<{ value: string }> } }
+    ).select.options.map((option) => option.value);
+
+    expect(location.default).toBe("global");
+    expect(values.slice(0, 4)).toEqual(["global", "us", "eu", "null"]);
   });
 });

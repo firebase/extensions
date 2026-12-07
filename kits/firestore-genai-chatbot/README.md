@@ -101,8 +101,8 @@ A value that contains `#` may need quotes in `.env`; see
 |---|---|---|---|---|
 | `provider` | `GENERATIVE_AI_PROVIDER` | no | `google-ai` | `google-ai` or `vertex-ai` |
 | `apiKey` | `API_KEY` | secret | — | Google AI API key |
-| `model` | `MODEL` | no | `gemini-2.5-flash` | Model id |
-| `vertexModelLocation` | `VERTEX_AI_MODEL_LOCATION` | no | `null` | Vertex model region; `null` uses the function's region |
+| `model` | `MODEL` | no | `gemini-3.8-flash` | Model id. Retired ids are replaced, see [Retired models](#retired-models) |
+| `vertexModelLocation` | `VERTEX_AI_MODEL_LOCATION` | no | `global` | Vertex AI location: `global`, `us`, `eu` or a single region; `null` uses the function's region |
 | `collectionName` | `COLLECTION_NAME` | no | `generate` | Discussion collection |
 | `promptField` | `PROMPT_FIELD` | no | `prompt` | Prompt field name |
 | `responseField` | `RESPONSE_FIELD` | no | `response` | Response field name |
@@ -120,6 +120,21 @@ A value that contains `#` may need quotes in `.env`; see
 | `harmDangerous` | `HARM_CATEGORY_DANGEROUS_CONTENT` | no | `HARM_BLOCK_THRESHOLD_UNSPECIFIED` | Harm threshold |
 | `harmHarassment` | `HARM_CATEGORY_HARASSMENT` | no | `HARM_BLOCK_THRESHOLD_UNSPECIFIED` | Harm threshold |
 | `harmSexual` | `HARM_CATEGORY_SEXUALLY_EXPLICIT` | no | `HARM_BLOCK_THRESHOLD_UNSPECIFIED` | Harm threshold |
+
+## Retired models
+
+Any Gemini model id works. If `MODEL` names a retired model, the kit calls its
+replacement instead, so an older `.env` keeps working:
+
+| `MODEL` in `.env` | Model called |
+|---|---|
+| `gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-2.0-flash`, `gemini-2.0-flash-001`, `gemini-1.5-flash`, `gemini-1.5-pro`, `gemini-3-pro-preview`, `gemini-3-pro-image-preview` | `gemini-3.8-flash` |
+| `gemini-2.5-flash-lite`, `gemini-2.0-flash-lite` | `gemini-3.5-flash-lite` |
+
+On Vertex AI, current Gemini models are only served from the `global`, `us`
+and `eu` locations. If your `.env` sets `VERTEX_AI_MODEL_LOCATION` to `null`
+or a single region such as `us-central1`, change it to `global`, or every
+request fails.
 
 ## Multiple instances
 
@@ -169,9 +184,9 @@ the trigger yourself from the package's `./lib` entry point and set `region` on
 it.
 
 That region also decides where Vertex AI is called when
-`VERTEX_AI_MODEL_LOCATION` is left at `null`. Gemini is not served in every
-Cloud Functions region, so a function in a region without it needs an explicit
-location, and preview models still require `global`.
+`VERTEX_AI_MODEL_LOCATION` is set to `null`. Current Gemini models are not
+served from any single region, so leave it at its `global` default unless your
+model is served there.
 
 ### An API_KEY secret is required even on Vertex AI
 
@@ -219,13 +234,13 @@ than being caught at deploy time.
   validated exactly as before.
 - The four `HARM_CATEGORY_*` thresholds, `CONTEXT` handling (still sent as a
   leading system turn) and the user-facing error messages are unchanged.
-- `MODEL` still defaults to `gemini-2.5-flash`, and the same list of supported
-  Gemini models is accepted.
-- `VERTEX_AI_MODEL_LOCATION` left at `null` still calls Vertex AI in the
+- `MODEL` defaults to `gemini-3.8-flash` and accepts any model id, and
+  `VERTEX_AI_MODEL_LOCATION` defaults to `global` and offers the `us` and `eu`
+  multi-regions, as in the current extension.
+- `VERTEX_AI_MODEL_LOCATION` set to `null` still calls Vertex AI in the
   function's own region, read from `FUNCTION_REGION`. Outside a deployed
   function, where that is unset (the emulator, or library use), the call goes
-  to `us-central1`, or to `GCLOUD_LOCATION` if your environment sets one; set
-  `VERTEX_AI_MODEL_LOCATION` to pin it either way.
+  to `us-central1`, or to `GCLOUD_LOCATION` if your environment sets one.
 - The trigger keeps the extension's 540 second timeout.
 
 ## API surface

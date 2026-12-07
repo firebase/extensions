@@ -23,7 +23,7 @@ import { VertexDiscussionClient } from "../src/generative-client/vertex_ai";
 
 const baseInput = {
   projectId: "p",
-  model: "gemini-2.5-flash",
+  model: "gemini-3.8-flash",
   apiKey: "test-key",
 };
 
@@ -51,7 +51,7 @@ describe("getGenerativeClient — provider switch", () => {
   test("google-ai without an API key throws", () => {
     const config = resolveConfig({
       projectId: "p",
-      model: "gemini-2.5-flash",
+      model: "gemini-3.8-flash",
       provider: GenerativeAIProvider.GOOGLE_AI,
       candidateCount: 2,
     });
@@ -60,6 +60,18 @@ describe("getGenerativeClient — provider switch", () => {
 });
 
 describe("GenkitDiscussionClient.shouldUseGenkitClient", () => {
+  // The extension resolves any model id through Genkit, not a fixed list.
+  test.each(["gemini-3.8-flash", "gemini-4-carbon", "my-tuned-model"])(
+    "true for a single candidate with %s",
+    (model) => {
+      const config = resolveConfig({ ...baseInput, model });
+      expect(GenkitDiscussionClient.shouldUseGenkitClient(config)).toBe(true);
+      expect(getGenerativeClient(config)).toBeInstanceOf(
+        GenkitDiscussionClient
+      );
+    }
+  );
+
   test("false when more than one candidate is requested", () => {
     const config = resolveConfig({ ...baseInput, candidateCount: 2 });
     expect(GenkitDiscussionClient.shouldUseGenkitClient(config)).toBe(false);
@@ -69,7 +81,7 @@ describe("GenkitDiscussionClient.shouldUseGenkitClient", () => {
 describe("VertexDiscussionClient", () => {
   test("calls Vertex AI in the resolved location", () => {
     const client = new VertexDiscussionClient({
-      modelName: "gemini-2.5-flash",
+      modelName: "gemini-3.8-flash",
       projectId: "project",
       modelLocation: "europe-west4",
     });
@@ -83,7 +95,7 @@ describe("VertexDiscussionClient", () => {
   // honoured.
   test("falls back to us-central1 with no resolved location", () => {
     const client = new VertexDiscussionClient({
-      modelName: "gemini-2.5-flash",
+      modelName: "gemini-3.8-flash",
       projectId: "project",
     });
 
@@ -100,14 +112,14 @@ describe("VertexDiscussionClient", () => {
       ],
     });
     const client = new VertexDiscussionClient({
-      modelName: "gemini-2.5-flash",
+      modelName: "gemini-3.8-flash",
       projectId: "project",
       modelLocation: "us-central1",
     });
     client.client = { models: { generateContent } } as any;
 
     const result = await client.send("hello", {
-      model: "gemini-2.5-flash",
+      model: "gemini-3.8-flash",
       projectId: "project",
       location: "us-central1",
       temperature: 0.7,
@@ -119,7 +131,7 @@ describe("VertexDiscussionClient", () => {
     });
 
     expect(generateContent).toHaveBeenCalledWith({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.8-flash",
       contents: [{ role: "user", parts: [{ text: "hello" }] }],
       config: {
         temperature: 0.7,

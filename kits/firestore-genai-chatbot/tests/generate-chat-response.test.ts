@@ -49,7 +49,7 @@ describe("createGenerateChatResponse", () => {
   test("forwards global generation options to provider clients", async () => {
     const config = resolveConfig({
       projectId: "project",
-      model: "gemini-2.5-flash",
+      model: "gemini-3.8-flash",
       apiKey: "test-key",
       temperature: 0.7,
       topP: 0.8,

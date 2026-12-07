@@ -21,6 +21,8 @@ import {
   select,
 } from "firebase-functions/params";
 import {
+  DEFAULT_GEMINI_MODEL,
+  DEFAULT_VERTEX_LOCATION,
   type DeployTimeOptions,
   type GenaiChatbotConfig,
   GenerativeAIProvider,
@@ -30,8 +32,10 @@ import {
 
 const GENERATIVE_AI_PROVIDER_OPTIONS = ["google-ai", "vertex-ai"] as const;
 const VERTEX_MODEL_LOCATION_OPTIONS = [
-  "null",
   "global",
+  "us",
+  "eu",
+  "null",
   "us-east5",
   "us-south1",
   "us-central1",
@@ -113,28 +117,30 @@ const params = {
   model: defineString("MODEL", {
     label: "Gemini model",
     description:
-      "Input the name of the Gemini model you would like to use. To view available models for each provider, see: [Vertex AI Gemini models](https://cloud.google.com/vertex-ai/docs/generative-ai/learn/models), [Google AI Gemini models](https://ai.google.dev/models/gemini). Note: Any models in preview on Vertex AI will require Vertex AI Model Location to be set to 'global'.",
-    default: "gemini-2.5-flash",
+      "Input the name of the Gemini model you would like to use. To view available models for each provider, see: [Vertex AI Gemini models](https://cloud.google.com/vertex-ai/docs/generative-ai/learn/models), [Google AI Gemini models](https://ai.google.dev/models/gemini). Note: On Vertex AI, Gemini 3.x models (including the default 'gemini-3.8-flash') and any models in preview are only served from the 'global', 'us' and 'eu' endpoints, so Vertex AI Model Location must be set to one of those - a single region such as 'us-central1' will fail. Note: Gemini 3.x deprecates the Temperature, Nucleus sampling probability and Sampling strategy parameters below; custom values are ignored.",
+    default: DEFAULT_GEMINI_MODEL,
     // `required: true` in the extension, plus its validation, kept verbatim.
     input: {
       text: {
-        example: "gemini-2.5-flash",
+        example: DEFAULT_GEMINI_MODEL,
         nonEmpty: true,
         validationRegex: /^[a-zA-Z0-9][a-zA-Z0-9.\-_/]*$/,
         validationErrorMessage:
-          "Please specify a model id with no spaces, for example 'gemini-3.6-flash'. Model ids are not validated against the provider at install time - an id the provider does not serve will fail at request time.",
+          "Please specify a model id with no spaces, for example 'gemini-3.8-flash'. Model ids are not validated against the provider at install time - an id the provider does not serve will fail at request time.",
       },
     },
   }),
   vertexModelLocation: defineString("VERTEX_AI_MODEL_LOCATION", {
     label: "Vertex AI Model Location",
     description:
-      "If you are using Vertex AI as your provider, which location should be used for the Vertex AI API? This can differ from the Cloud Functions location.\nIf not specified, defaults to the Cloud Functions location. Note: Models in preview on Vertex AI require 'Global'. See [available locations](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations).",
+      "If you are using Vertex AI as your provider, which location should be used for the Vertex AI API? This can differ from the Cloud Functions location.\nDefaults to 'Global'. Gemini 3.x models, including the default 'gemini-3.8-flash', and any models in preview are only served from the 'global', 'us' and 'eu' endpoints - a single region such as 'us-central1' returns an error for those models. Only pick a single region if the model you selected is served there. See [available locations](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations).",
 
-    default: "null",
+    default: DEFAULT_VERTEX_LOCATION,
     input: select({
-      "Same as Cloud Functions Location (default)": "null",
-      "Global (required for preview models)": "global",
+      "Global (default, required for Gemini 3.x and preview models)": "global",
+      "United States (multi-region)": "us",
+      "European Union (multi-region)": "eu",
+      "Same as Cloud Functions Location": "null",
       "Columbus, Ohio (us-east5)": "us-east5",
       "Dallas, Texas (us-south1)": "us-south1",
       "Iowa (us-central1)": "us-central1",
@@ -364,16 +370,13 @@ function buildSafetySettings(): SafetySetting[] {
  * @returns The chatbot configuration assembled from environment params.
  */
 export function configFromEnv(): GenaiChatbotConfig {
-  const vertexModelLocation = optional(params.vertexModelLocation.value());
-
   return {
     provider:
       (optional(params.provider.value()) as GenerativeAIProvider) ??
       GenerativeAIProvider.GOOGLE_AI,
     apiKey: params.apiKey.value(),
     model: params.model.value(),
-    vertexModelLocation:
-      vertexModelLocation === "null" ? undefined : vertexModelLocation,
+    vertexModelLocation: optional(params.vertexModelLocation.value()),
     projectId: getProjectId(),
     collectionName: optional(params.collectionName.value()),
     promptField: optional(params.promptField.value()),

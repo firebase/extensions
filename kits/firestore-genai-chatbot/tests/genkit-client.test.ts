@@ -34,13 +34,13 @@ vi.mock("genkit", () => ({ genkit: vi.fn(() => ({ generate: vi.fn() })) }));
 
 vi.mock("genkit/logging", () => ({ logger: { setLogLevel: vi.fn() } }));
 
-import { vertexAI } from "@genkit-ai/google-genai";
+import { googleAI, vertexAI } from "@genkit-ai/google-genai";
 import { GenerativeAIProvider, resolveConfig } from "../src/export-config";
 import { GenkitDiscussionClient } from "../src/generative-client/genkit";
 
 const baseInput = {
   projectId: "p",
-  model: "gemini-2.5-flash",
+  model: "gemini-3.8-flash",
   provider: GenerativeAIProvider.VERTEX_AI,
 };
 
@@ -53,10 +53,20 @@ describe("GenkitDiscussionClient plugin registration", () => {
     vi.unstubAllEnvs();
   });
 
-  test("registers the vertexai plugin against the function region", () => {
+  test("registers the vertexai plugin against the global endpoint by default", () => {
     vi.stubEnv("FUNCTION_REGION", "europe-west4");
 
     new GenkitDiscussionClient(resolveConfig(baseInput));
+
+    expect(vertexAI).toHaveBeenCalledWith({ location: "global" });
+  });
+
+  test('registers the function region for the "null" location', () => {
+    vi.stubEnv("FUNCTION_REGION", "europe-west4");
+
+    new GenkitDiscussionClient(
+      resolveConfig({ ...baseInput, vertexModelLocation: "null" })
+    );
 
     expect(vertexAI).toHaveBeenCalledWith({ location: "europe-west4" });
   });
@@ -65,21 +75,46 @@ describe("GenkitDiscussionClient plugin registration", () => {
     vi.stubEnv("FUNCTION_REGION", "europe-west4");
 
     new GenkitDiscussionClient(
-      resolveConfig({ ...baseInput, vertexModelLocation: "global" })
+      resolveConfig({ ...baseInput, vertexModelLocation: "us" })
     );
 
-    expect(vertexAI).toHaveBeenCalledWith({ location: "global" });
+    expect(vertexAI).toHaveBeenCalledWith({ location: "us" });
   });
 
   // Off a deployed function there is no region to pass. Leaving the plugin's
   // location unset keeps its own `GCLOUD_LOCATION` handling in play.
-  test("passes no location when no region resolves", () => {
+  test('passes no location when "null" resolves no region', () => {
     vi.stubEnv("FUNCTION_REGION", "");
 
-    new GenkitDiscussionClient(resolveConfig(baseInput));
+    new GenkitDiscussionClient(
+      resolveConfig({ ...baseInput, vertexModelLocation: "null" })
+    );
 
     // toHaveBeenCalledWith treats `{ location: undefined }` as `{}`, so the
     // omission has to be asserted on the call itself.
     expect(vi.mocked(vertexAI).mock.lastCall?.[0]).toStrictEqual({});
+  });
+});
+
+describe("GenkitDiscussionClient.createModelReference", () => {
+  test.each([
+    ["google-ai", "gemini-4-carbon", "googleai/gemini-4-carbon"],
+    ["google-ai", "gemini-4-neon", "googleai/gemini-4-neon"],
+    ["vertex-ai", "gemini-3.5-flash-lite", "vertexai/gemini-3.5-flash-lite"],
+    ["vertex-ai", "my-tuned-model", "vertexai/my-tuned-model"],
+  ])("resolves any %s model id (%s)", (provider, model, name) => {
+    expect(
+      GenkitDiscussionClient.createModelReference(model, provider).name
+    ).toBe(name);
+    const factory = provider === "google-ai" ? googleAI : vertexAI;
+    expect(factory.model).toHaveBeenCalledWith(model);
+  });
+
+  test("generates with the configured model", () => {
+    new GenkitDiscussionClient(
+      resolveConfig({ ...baseInput, model: "gemini-4-neon" })
+    );
+
+    expect(vertexAI.model).toHaveBeenLastCalledWith("gemini-4-neon");
   });
 });

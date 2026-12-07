@@ -108,51 +108,14 @@ export class GenkitDiscussionClient extends DiscussionClient<
     return genkit(genkitConfig);
   }
 
-  // TODO(migration): inherited verbatim from the legacy extension — this
-  // hardcoded model allowlist means new/custom/fine-tuned models need a package
-  // update. `googleAI.model()` / `vertexAI.model()` resolve any id dynamically;
-  // consider simplifying to that. Improvement, not a bug. Deferred from PR #431 review.
+  /** Resolves a Genkit model reference for any model id. */
   static createModelReference(
     model: string,
     provider: string
   ): ModelReference<any> {
-    const modelReferences =
-      provider === "google-ai"
-        ? [
-            googleAI.model("gemini-1.5-flash"),
-            googleAI.model("gemini-1.5-pro"),
-            googleAI.model("gemini-2.0-flash"),
-            googleAI.model("gemini-2.0-flash-lite"),
-            googleAI.model("gemini-2.5-flash-lite"),
-            googleAI.model("gemini-2.5-flash"),
-            googleAI.model("gemini-2.5-pro"),
-            googleAI.model("gemini-3-pro-preview"),
-            googleAI.model("gemini-3-pro-image-preview"),
-          ]
-        : [
-            vertexAI.model("gemini-1.5-flash"),
-            vertexAI.model("gemini-1.5-pro"),
-            vertexAI.model("gemini-2.0-flash"),
-            vertexAI.model("gemini-2.0-flash-lite"),
-            vertexAI.model("gemini-2.0-flash-001"),
-            vertexAI.model("gemini-2.5-flash-lite"),
-            vertexAI.model("gemini-2.5-flash"),
-            vertexAI.model("gemini-2.5-pro"),
-            vertexAI.model("gemini-3-pro-preview"),
-            vertexAI.model("gemini-3-pro-image-preview"),
-          ];
-
-    const pluginName = provider === "google-ai" ? "googleai" : "vertexai";
-
-    for (const modelReference of modelReferences) {
-      if (modelReference.name === `${pluginName}/${model}`) {
-        return modelReference;
-      }
-      if (modelReference.info?.versions?.includes(model)) {
-        return modelReference.withVersion(model);
-      }
-    }
-    throw new Error("Model not found.");
+    return provider === "google-ai"
+      ? googleAI.model(model)
+      : vertexAI.model(model);
   }
 
   private createGenerateOptions(
@@ -177,17 +140,11 @@ export class GenkitDiscussionClient extends DiscussionClient<
     };
   }
 
-  /** Whether the Genkit client can serve this config (single candidate + known model). */
+  /** Whether the Genkit client can serve this config (single candidate). */
   static shouldUseGenkitClient(config: ResolvedGenaiChatbotConfig): boolean {
     const shouldReturnMultipleCandidates =
       config.candidateCount && config.candidateCount > 1;
-    return (
-      !shouldReturnMultipleCandidates &&
-      !!GenkitDiscussionClient.createModelReference(
-        config.model,
-        config.provider
-      )
-    );
+    return !shouldReturnMultipleCandidates;
   }
 
   async generateResponse(
