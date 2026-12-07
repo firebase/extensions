@@ -18,7 +18,7 @@ import { v2 } from "@google-cloud/translate";
 import * as logs from "../logs";
 import * as events from "../events";
 import * as admin from "firebase-admin";
-import config from "../config";
+import config, { vertexAILocation } from "../config";
 import { genkit, Genkit, z, ModelReference } from "genkit";
 import { vertexAI, googleAI } from "@genkit-ai/google-genai";
 
@@ -114,9 +114,7 @@ export class GenkitTranslator implements ITranslator {
 
     const plugins =
       plugin === "vertexai"
-        ? // Current Gemini models are only served from Vertex AI's global
-          // endpoint, not from regional ones like us-central1.
-          [vertexAI({ location: "global" })]
+        ? [vertexAI({ location: vertexAILocation(config.location) })]
         : [googleAI({ apiKey: config.googleAIAPIKey })];
 
     this.client = genkit({
