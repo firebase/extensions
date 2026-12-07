@@ -236,7 +236,7 @@ export const generateSchemaFilesWithGemini = async (config: CliConfig) => {
 
   // prompt gemini with sample data to generate a schema file
   const { text } = await ai.generate({
-    model: googleAI.model("gemini-2.5-flash"),
+    model: googleAI.model("gemini-3.8-flash"),
     prompt,
     output: {
       format: "json",
