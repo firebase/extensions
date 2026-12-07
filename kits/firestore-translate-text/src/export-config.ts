@@ -49,7 +49,24 @@ export interface ResolvedTranslateConfig {
 }
 
 const DEFAULT_PROVIDER: TranslationProvider = "translate";
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+
+/**
+ * Gemini models that have been retired, mapped to the model that replaces them.
+ * Instances configured before the model list changed may still have one of
+ * these set, so swap it for a model that works.
+ */
+export const RETIRED_GEMINI_MODELS: Record<string, string> = {
+  "gemini-2.5-pro": "gemini-3.8-flash",
+  "gemini-2.5-flash": "gemini-3.8-flash",
+  "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
+};
+
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+
+export function resolveGeminiModel(model?: string): string {
+  if (!model) return DEFAULT_GEMINI_MODEL;
+  return RETIRED_GEMINI_MODELS[model] ?? model;
+}
 
 function toUniqueArray(
   languages: ReadonlyArray<string> | string
@@ -76,7 +93,7 @@ export function resolveTranslateConfig(
     provider,
     useGenkit: provider.startsWith("gemini"),
     geminiProvider: geminiProvider(provider),
-    geminiModel: config.geminiModel ?? DEFAULT_GEMINI_MODEL,
+    geminiModel: resolveGeminiModel(config.geminiModel),
     googleAiApiKey: config.googleAiApiKey,
     region: config.region ?? process.env.FUNCTION_REGION,
     projectId: config.projectId,

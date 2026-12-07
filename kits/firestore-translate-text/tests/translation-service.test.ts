@@ -114,42 +114,33 @@ describe("GenkitTranslator", () => {
     );
 
     expect(googleAI).toHaveBeenCalledWith({ apiKey: "api-key" });
-    expect(googleAI.model).toHaveBeenCalledWith("gemini-2.5-flash");
+    expect(googleAI.model).toHaveBeenCalledWith("gemini-3.8-flash");
     expect(genkit).toHaveBeenCalledTimes(1);
   });
 
-  test("registers the vertexai plugin against the configured region", () => {
+  // Current Gemini models are only served from Vertex AI's global endpoint,
+  // so the function's region is not passed to the plugin.
+  test("registers the vertexai plugin against the global endpoint", () => {
     new GenkitTranslator(
-      makeConfig({ provider: "gemini-vertexai", geminiModel: "gemini-2.5-pro" })
+      makeConfig({
+        provider: "gemini-vertexai",
+        geminiModel: "gemini-4-carbon",
+      })
     );
 
-    expect(vertexAI).toHaveBeenCalledWith({
-      location: defaultEnvironment.LOCATION,
-    });
-    expect(vertexAI.model).toHaveBeenCalledWith("gemini-2.5-pro");
+    expect(vertexAI).toHaveBeenCalledWith({ location: "global" });
+    expect(vertexAI.model).toHaveBeenCalledWith("gemini-4-carbon");
   });
 
-  // Off a deployed function there is no region to pass. Leaving the plugin's
-  // location unset keeps its own `GCLOUD_LOCATION` handling in play.
-  test("passes no location when no region is set", () => {
-    new GenkitTranslator(
-      makeConfig({ provider: "gemini-vertexai", region: "" })
-    );
-
-    // toHaveBeenCalledWith treats `{ location: undefined }` as `{}`, so the
-    // omission has to be asserted on the call itself.
-    expect(vertexAI.mock.lastCall?.[0]).toStrictEqual({});
-  });
-
-  test("registers the vertexai plugin against the function region", () => {
-    // resolveTranslateConfig reads FUNCTION_REGION when no region is supplied.
+  test.each([
+    ["no region is set", ""],
+    ["FUNCTION_REGION is set", undefined],
+  ])("uses the global endpoint when %s", (_, region) => {
     vi.stubEnv("FUNCTION_REGION", "europe-west4");
 
-    new GenkitTranslator(
-      makeConfig({ provider: "gemini-vertexai", region: undefined })
-    );
+    new GenkitTranslator(makeConfig({ provider: "gemini-vertexai", region }));
 
-    expect(vertexAI).toHaveBeenCalledWith({ location: "europe-west4" });
+    expect(vertexAI.mock.lastCall?.[0]).toStrictEqual({ location: "global" });
   });
 
   test("returns the structured translation and logs completion", async () => {

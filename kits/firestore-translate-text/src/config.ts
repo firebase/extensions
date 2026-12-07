@@ -41,9 +41,10 @@ const TRANSLATION_PROVIDER_OPTIONS = [
   "gemini-vertexai",
 ] as const;
 const GEMINI_MODEL_OPTIONS = [
-  "gemini-2.5-pro",
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
+  "gemini-4-carbon",
+  "gemini-4-neon",
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite",
 ] as const;
 
 const params = {
@@ -118,16 +119,14 @@ const params = {
   geminiModel: defineString("GEMINI_MODEL", {
     label: "Gemini Model",
     description:
-      'Choose the Gemini model to use for translations. Consider model pricing, performance, and availability in your selected provider. This is only required if you select "AI Translations Using Gemini" as your translation model. By default, the extension uses Gemini 2.5 Flash for a balance of speed and cost.',
+      'Choose the Gemini model to use for translations. Consider model pricing, performance, and availability in your selected provider. This is only required if you select "AI Translations Using Gemini" as your translation model. By default, the extension uses Gemini 3.8 Flash for a balance of speed and cost.',
 
-    default: "gemini-2.5-flash",
+    default: "gemini-3.8-flash",
     input: select({
-      "Gemini 2.5 Pro (highest quality, expensive, large max output size)":
-        "gemini-2.5-pro",
-      "Gemini 2.5 Flash (cost-effective, high quality, large max output size)":
-        "gemini-2.5-flash",
-      "Gemini 2.5 Flash Lite (cheap, good quality, large max output size)":
-        "gemini-2.5-flash-lite",
+      "Gemini 4 Carbon (most capable)": "gemini-4-carbon",
+      "Gemini 4 Neon (faster responses than Carbon)": "gemini-4-neon",
+      "Gemini 3.8 Flash (cost-effective, high quality)": "gemini-3.8-flash",
+      "Gemini 3.5 Flash Lite (cheapest, good quality)": "gemini-3.5-flash-lite",
     }),
   }),
 };

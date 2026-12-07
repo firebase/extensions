@@ -16,7 +16,10 @@
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { resolveTranslateConfig } from "../src/export-config";
+import {
+  resolveGeminiModel,
+  resolveTranslateConfig,
+} from "../src/export-config";
 
 const baseConfig = {
   collectionPath: "translations",
@@ -40,7 +43,7 @@ describe("resolveTranslateConfig", () => {
       provider: "translate",
       useGenkit: false,
       geminiProvider: "vertexai",
-      geminiModel: "gemini-2.5-flash",
+      geminiModel: "gemini-3.8-flash",
       googleAiApiKey: undefined,
       region: undefined,
       projectId: undefined,
@@ -96,14 +99,14 @@ describe("resolveTranslateConfig", () => {
       ...baseConfig,
       languagesFieldName: "langs",
       provider: "gemini-googleai",
-      geminiModel: "gemini-2.5-pro",
+      geminiModel: "gemini-4-carbon",
       googleAiApiKey: "api-key",
       region: "europe-west1",
       projectId: "fake-project",
     });
 
     expect(resolved.languagesFieldName).toBe("langs");
-    expect(resolved.geminiModel).toBe("gemini-2.5-pro");
+    expect(resolved.geminiModel).toBe("gemini-4-carbon");
     expect(resolved.googleAiApiKey).toBe("api-key");
     expect(resolved.region).toBe("europe-west1");
     expect(resolved.projectId).toBe("fake-project");
@@ -113,5 +116,31 @@ describe("resolveTranslateConfig", () => {
     vi.stubEnv("FUNCTION_REGION", "us-central1");
 
     expect(resolveTranslateConfig(baseConfig).region).toBe("us-central1");
+  });
+
+  test("replaces a retired gemini model with its replacement", () => {
+    expect(
+      resolveTranslateConfig({ ...baseConfig, geminiModel: "gemini-2.5-flash" })
+        .geminiModel
+    ).toBe("gemini-3.8-flash");
+  });
+});
+
+describe("resolveGeminiModel", () => {
+  test("uses the default model when none is set", () => {
+    expect(resolveGeminiModel(undefined)).toBe("gemini-3.8-flash");
+    expect(resolveGeminiModel("")).toBe("gemini-3.8-flash");
+  });
+
+  test.each([
+    ["gemini-2.5-pro", "gemini-3.8-flash"],
+    ["gemini-2.5-flash", "gemini-3.8-flash"],
+    ["gemini-2.5-flash-lite", "gemini-3.5-flash-lite"],
+  ])("replaces retired model %s with %s", (retired, replacement) => {
+    expect(resolveGeminiModel(retired)).toBe(replacement);
+  });
+
+  test("keeps a model that is not retired", () => {
+    expect(resolveGeminiModel("gemini-4-carbon")).toBe("gemini-4-carbon");
   });
 });

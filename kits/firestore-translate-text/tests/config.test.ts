@@ -119,7 +119,7 @@ describe("configFromEnv", () => {
       languages: "en,es,de,fr",
       languagesFieldName: "languages",
       provider: undefined,
-      geminiModel: "gemini-2.5-flash",
+      geminiModel: "gemini-3.8-flash",
       region: undefined,
       projectId: "fake-project",
     });
@@ -132,7 +132,7 @@ describe("configFromEnv", () => {
     vi.stubEnv("LANGUAGES", "en,es,de,fr");
     vi.stubEnv("LANGUAGES_FIELD_NAME", "langs");
     vi.stubEnv("TRANSLATION_PROVIDER", "gemini-googleai");
-    vi.stubEnv("GEMINI_MODEL", "gemini-2.5-pro");
+    vi.stubEnv("GEMINI_MODEL", "gemini-4-carbon");
     vi.stubEnv("FUNCTION_REGION", "europe-west1");
 
     const { configFromEnv } = await importConfig();
@@ -144,7 +144,7 @@ describe("configFromEnv", () => {
       languages: "en,es,de,fr",
       languagesFieldName: "langs",
       provider: "gemini-googleai",
-      geminiModel: "gemini-2.5-pro",
+      geminiModel: "gemini-4-carbon",
       region: "europe-west1",
       projectId: "fake-project",
     });
@@ -229,10 +229,34 @@ describe("configFromEnv", () => {
       "gemini-vertexai",
     ]);
     expect(selectValues).toContainEqual([
-      "gemini-2.5-pro",
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite",
+      "gemini-4-carbon",
+      "gemini-4-neon",
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
     ]);
+  });
+
+  test("default and replacement models are all GEMINI_MODEL options", async () => {
+    await importConfig();
+    const { DEFAULT_GEMINI_MODEL, RETIRED_GEMINI_MODELS } = await import(
+      "../src/export-config"
+    );
+
+    const [, opts] = defineString.mock.calls.find(
+      ([name]) => name === "GEMINI_MODEL"
+    )!;
+    const values = Object.values(
+      (opts?.input as { select: { options: Record<string, string> } }).select
+        .options
+    );
+
+    expect(opts?.default).toBe(DEFAULT_GEMINI_MODEL);
+    for (const replacement of Object.values(RETIRED_GEMINI_MODELS)) {
+      expect(values).toContain(replacement);
+    }
+    for (const retired of Object.keys(RETIRED_GEMINI_MODELS)) {
+      expect(values).not.toContain(retired);
+    }
   });
 });
 

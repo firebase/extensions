@@ -104,7 +104,7 @@ A value that contains `#` may need quotes in `.env`; see
 | `languages` | `LANGUAGES` | no | `en,es,de,fr` | Target language codes |
 | `languagesFieldName` | `LANGUAGES_FIELD_NAME` | no | `languages` | Per-doc languages field |
 | `provider` | `TRANSLATION_PROVIDER` | yes | — | Translation provider |
-| `geminiModel` | `GEMINI_MODEL` | no | `gemini-2.5-flash` | Gemini model when used |
+| `geminiModel` | `GEMINI_MODEL` | no | `gemini-3.8-flash` | Gemini model when used |
 | `googleAiApiKey` | `GOOGLE_AI_API_KEY` | secret | — | Google AI API key (Gemini) |
 
 ## Multiple instances
@@ -146,7 +146,7 @@ the same "delete the translations when the input goes away" rule, and the same
 output shape written back to the document. Every setting keeps its extension
 environment variable name and default, so a `.env` copied from your installed
 instance needs no value changes. What changes is where the Gemini API key comes
-from, which region Vertex AI is called in, and what is no longer checked for you.
+from, which region the function runs in, and what is no longer checked for you.
 
 ### Create a `GOOGLE_AI_API_KEY` secret even if you do not use Google AI
 
@@ -162,21 +162,11 @@ The key is only read when `TRANSLATION_PROVIDER` is `gemini-googleai`, and that
 provider still fails fast with `Google AI API key is required for Genkit Google
 AI translations` when the value is empty.
 
-### Vertex AI is called in the function's region
+### The function has no location setting
 
-With `TRANSLATION_PROVIDER: gemini-vertexai`, the Vertex AI call uses the region
-the function is deployed to, read from `FUNCTION_REGION`. The extension used the
-location you picked at install time. Where the region cannot be read (the
-emulator, or library use outside a deployed function) the Genkit Vertex AI
-plugin chooses: `GCLOUD_LOCATION` if you set it, otherwise `us-central1`.
-Gemini is not served in every region, so if you deploy somewhere
-it is unavailable, translation fails and the error is written to your function
-logs. Deploy to a region with Vertex AI support, or use `gemini-googleai` or
-`translate` instead.
-
-The function has no location setting. When it does not exist yet, the Firebase
-CLI places it next to the Firestore database its trigger watches, so that is
-where the Vertex AI call goes; a redeploy keeps whatever region the function is
+The extension ran in the location you picked at install time. When the kit's
+function does not exist yet, the Firebase CLI places it next to the Firestore
+database its trigger watches; a redeploy keeps whatever region the function is
 already in. Set `FIREBASE_FUNCTIONS_DEFAULT_REGION` when running `firebase
 deploy` to choose the region yourself, remembering that it applies to every
 function in the deploy that declares no region. The `FUNCTION_DEFAULT_REGION`
@@ -228,7 +218,12 @@ Cloud Translation API is still required whichever provider you choose.
 - The watched path is still `COLLECTION_PATH/{messageId}` on your default
   database, and `COLLECTION_PATH` still defaults to `translations`.
 - Every environment variable keeps its name, type and default, including the
-  three `TRANSLATION_PROVIDER` values and the three `GEMINI_MODEL` values.
+  three `TRANSLATION_PROVIDER` values and the four `GEMINI_MODEL` values.
+- Like the extension, a retired `GEMINI_MODEL` is swapped for its replacement:
+  `gemini-2.5-pro` and `gemini-2.5-flash` use `gemini-3.8-flash`, and
+  `gemini-2.5-flash-lite` uses `gemini-3.5-flash-lite`.
+- Like the extension, `TRANSLATION_PROVIDER: gemini-vertexai` calls Vertex AI
+  through its global endpoint, whatever region the function runs in.
 - Duplicate entries in `LANGUAGES` are still collapsed.
 - A string input is translated into every language; a map input has each of its
   string values translated, with non-string values written as `null`.
