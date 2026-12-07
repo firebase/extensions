@@ -22,7 +22,7 @@ import * as log from "./logs";
 import { globalRetryQueue } from "./global";
 
 /** Vertex AI Gemini model used for the content filter. */
-export const CONTENT_FILTER_MODEL = "gemini-3.8-flash";
+const CONTENT_FILTER_MODEL = "gemini-3.8-flash";
 
 /**
  * Creates a data URL from an image file
