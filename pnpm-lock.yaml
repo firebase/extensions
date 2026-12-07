@@ -172,10 +172,13 @@ importers:
   kits/firestore-genai-chatbot:
     dependencies:
       "@genkit-ai/firebase":
-        specifier: ^1.24.0
+        specifier: ">=1.24.0 <1.43.0"
         version: 1.41.0(@google-cloud/firestore@7.11.6(encoding@0.1.13)(supports-color@9.4.0))(encoding@0.1.13)(firebase-admin@14.2.0(@firebase/app@0.16.0)(encoding@0.1.13)(supports-color@9.4.0))(genkit@1.41.0(@google-cloud/firestore@7.11.6(encoding@0.1.13)(supports-color@9.4.0))(encoding@0.1.13)(firebase-admin@14.2.0(@firebase/app@0.16.0)(encoding@0.1.13)(supports-color@9.4.0))(supports-color@9.4.0))(supports-color@9.4.0)
+      "@genkit-ai/google-cloud":
+        specifier: ">=1.24.0 <1.43.0"
+        version: 1.41.0(encoding@0.1.13)(genkit@1.41.0(@google-cloud/firestore@7.11.6(encoding@0.1.13)(supports-color@9.4.0))(encoding@0.1.13)(firebase-admin@14.2.0(@firebase/app@0.16.0)(encoding@0.1.13)(supports-color@9.4.0))(supports-color@9.4.0))(supports-color@9.4.0)
       "@genkit-ai/google-genai":
-        specifier: ^1.24.0
+        specifier: ">=1.24.0 <1.43.0"
         version: 1.41.0(encoding@0.1.13)(genkit@1.41.0(@google-cloud/firestore@7.11.6(encoding@0.1.13)(supports-color@9.4.0))(encoding@0.1.13)(firebase-admin@14.2.0(@firebase/app@0.16.0)(encoding@0.1.13)(supports-color@9.4.0))(supports-color@9.4.0))(supports-color@9.4.0)
       "@google/genai":
         specifier: ^1.52.0
@@ -190,7 +193,7 @@ importers:
         specifier: ^7.3.3-rc.2
         version: 7.3.3-rc.2(firebase-admin@14.2.0(@firebase/app@0.16.0)(encoding@0.1.13)(supports-color@9.4.0))(supports-color@9.4.0)
       genkit:
-        specifier: ^1.24.0
+        specifier: ">=1.24.0 <1.43.0"
         version: 1.41.0(@google-cloud/firestore@7.11.6(encoding@0.1.13)(supports-color@9.4.0))(encoding@0.1.13)(firebase-admin@14.2.0(@firebase/app@0.16.0)(encoding@0.1.13)(supports-color@9.4.0))(supports-color@9.4.0)
       google-gax:
         specifier: ^4.3.2
