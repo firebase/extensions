@@ -1,3 +1,9 @@
+## Version 0.1.32
+
+fix: replace retired Gemini 2.5 models with Gemini 3.8 Flash (new default) and Gemini 3.5 Flash Lite. Installs still set to a retired model now use its replacement automatically.
+
+feat: add Gemini 4 Carbon and Gemini 4 Neon as translation models
+
 ## Version 0.1.31
 
 fix: update dependencies to address security vulnerabilities

@@ -14,6 +14,24 @@
  * limitations under the License.
  */
 
+/**
+ * Gemini models that have been retired, mapped to the model that replaces them.
+ * Installs created before the model list changed may still have one of these
+ * set, so swap it for a model that works.
+ */
+export const RETIRED_GEMINI_MODELS: Record<string, string> = {
+  "gemini-2.5-pro": "gemini-3.8-flash",
+  "gemini-2.5-flash": "gemini-3.8-flash",
+  "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
+};
+
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+
+export function resolveGeminiModel(model?: string): string {
+  if (!model) return DEFAULT_GEMINI_MODEL;
+  return RETIRED_GEMINI_MODELS[model] ?? model;
+}
+
 export default {
   doBackfill: false,
   languages: Array.from(new Set(process.env.LANGUAGES.split(","))),
@@ -23,6 +41,6 @@ export default {
   languagesFieldName: process.env.LANGUAGES_FIELD_NAME,
   useGenkit: process.env.TRANSLATION_PROVIDER.includes("gemini"),
   geminiProvider: process.env.TRANSLATION_PROVIDER.split("-")[1],
-  geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+  geminiModel: resolveGeminiModel(process.env.GEMINI_MODEL),
   googleAIAPIKey: process.env.GOOGLE_AI_API_KEY,
 };
