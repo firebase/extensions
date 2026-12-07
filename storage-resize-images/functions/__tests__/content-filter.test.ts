@@ -394,3 +394,36 @@ describe("checkImageContent with mocks", () => {
     expect(log.contentFilterBlocked).not.toHaveBeenCalled();
   }, 30000);
 });
+
+describe("checkImageContent Vertex AI location", () => {
+  const imagePath = path.join(__dirname, "gun-image.png");
+  const { genkit } = require("genkit");
+  const { vertexAI } = require("@genkit-ai/google-genai");
+  const originalLocation = process.env.LOCATION;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    genkit.mockImplementation(() => ({
+      generate: jest.fn().mockResolvedValue({ output: { response: "yes" } }),
+    }));
+  });
+
+  afterAll(() => {
+    process.env.LOCATION = originalLocation;
+  });
+
+  it.each([
+    ["us-central1", "us"],
+    ["europe-west1", "eu"],
+    ["asia-northeast1", "global"],
+  ])("LOCATION %s calls the plugin with %s", async (region, expected) => {
+    process.env.LOCATION = region;
+    await checkImageContent(
+      imagePath,
+      "BLOCK_LOW_AND_ABOVE",
+      null,
+      "image/png"
+    );
+    expect(vertexAI).toHaveBeenCalledWith({ location: expected });
+  });
+});

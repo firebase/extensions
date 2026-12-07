@@ -25,10 +25,16 @@ import { globalRetryQueue } from "./global";
 const CONTENT_FILTER_MODEL = "gemini-3.8-flash";
 
 /**
- * Vertex AI location for the content filter. Current Gemini models are only
- * served from the global endpoint, not from regional ones like us-central1.
+ * Vertex AI location for the content filter. Current Gemini models aren't
+ * served from single regions like us-central1, so use the `us` or `eu`
+ * multi-region that contains the extension's region, and `global` for
+ * anywhere else.
  */
-const CONTENT_FILTER_LOCATION = "global";
+function contentFilterLocation(region = process.env.LOCATION): string {
+  if (region?.startsWith("us-")) return "us";
+  if (region?.startsWith("europe-")) return "eu";
+  return "global";
+}
 
 /**
  * Creates a data URL from an image file
@@ -141,7 +147,7 @@ export async function checkImageContent(
   const dataUrl = createImageDataUrl(imageBuffer, contentType);
 
   const ai = genkit({
-    plugins: [vertexAI({ location: CONTENT_FILTER_LOCATION })],
+    plugins: [vertexAI({ location: contentFilterLocation() })],
   });
 
   /** One Gemini moderation call (no retries). */
