@@ -165,8 +165,11 @@ export async function checkImageContent(
         }
       : undefined;
 
-    // 1 token is enough for the default yes/no answer; custom prompts emit a JSON object.
-    const maxOutputTokens = hasCustomPrompt ? 100 : 1;
+    // 1 token is enough for the default yes/no answer. Custom prompts emit a
+    // JSON object, and Gemini 3.8 Flash's thinking tokens count toward this
+    // limit (often 50-80 of them), so leave plenty of room: at 100, some
+    // replies were cut off before the answer and the image was let through.
+    const maxOutputTokens = hasCustomPrompt ? 1024 : 1;
 
     try {
       const result = await ai.generate({

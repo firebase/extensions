@@ -223,7 +223,7 @@ describe("checkImageContent with mocks", () => {
     const callArgs = mockGenerate.mock.calls[0][0];
 
     expect(callArgs.messages[0].content[0].text).toContain(customPrompt);
-    expect(callArgs.config.maxOutputTokens).toBe(100);
+    expect(callArgs.config.maxOutputTokens).toBe(1024);
   });
 
   it("should test the image using both BLOCK_LOW_AND_ABOVE and BLOCK_ONLY_HIGH filters", async () => {

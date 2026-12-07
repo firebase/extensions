@@ -2,6 +2,8 @@
 
 fix: switch the content filter from the retired `gemini-2.5-flash` model to `gemini-3.8-flash`
 
+fix: raise the custom filter prompt's output token limit from 100 to 1024, so Gemini 3.8 Flash's thinking can't cut the answer off and let a blocked image through
+
 chore: switch the content filter from the `vertexai` Genkit plugin to `google-genai`, and call Vertex AI through its global endpoint (current Gemini models are not served from regional endpoints)
 
 ## Version 0.3.7
