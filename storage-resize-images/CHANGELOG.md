@@ -1,3 +1,7 @@
+## Version 0.3.8
+
+fix: switch the content filter from the retired `gemini-2.5-flash` model to `gemini-3.8-flash`
+
 ## Version 0.3.7
 
 fix: update dependencies to address security vulnerabilities
