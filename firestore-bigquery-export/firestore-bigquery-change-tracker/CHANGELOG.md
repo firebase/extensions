@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0
+
+- Requires Node 22 or later (`engines.node >=22`), the floor `@google-cloud/bigquery` 9 sets. Stay on 2.x for Node 18 or 20.
+- `@google-cloud/bigquery` moves from `^7.6.0` to `^9.6.1`. Version 7 pulled `uuid` 9 and `@google-cloud/common` 5, which `npm audit` reports as moderate advisories (GHSA-w5hq-g745-h8pq and others). This package's use of the BigQuery API is unchanged.
+- Removes `lib/bigquery/validateProject` and the `@google-cloud/resource-manager` dependency. The module was never exported from the package entry point and nothing in this package called it. A consumer that deep-imported it must call `@google-cloud/resource-manager` directly.
+
 ## 2.2.1
 
 - Updating an existing `_raw_latest` view now builds the snapshot query with the configured BigQuery project. That path dropped `bqProjectId`, so the query fell back to `process.env.PROJECT_ID`, which is only set for extensions. On a kit, or any caller that passes `bqProjectId` but does not set `PROJECT_ID`, the query referenced `undefined.<dataset>.<table>` and BigQuery rejected the update. For an extension whose `BIGQUERY_PROJECT_ID` differs from `PROJECT_ID`, the update previously built the view against the functions project instead of the BigQuery project.
