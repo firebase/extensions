@@ -47,6 +47,7 @@ export default {
   doBackfill: false,
   languages: Array.from(new Set(process.env.LANGUAGES.split(","))),
   location: process.env.LOCATION,
+  vertexAILocation: vertexAILocation(process.env.LOCATION),
   inputFieldName: process.env.INPUT_FIELD_NAME,
   outputFieldName: process.env.OUTPUT_FIELD_NAME,
   languagesFieldName: process.env.LANGUAGES_FIELD_NAME,

@@ -18,7 +18,7 @@ import { v2 } from "@google-cloud/translate";
 import * as logs from "../logs";
 import * as events from "../events";
 import * as admin from "firebase-admin";
-import config, { vertexAILocation } from "../config";
+import config from "../config";
 import { genkit, Genkit, z, ModelReference } from "genkit";
 import { vertexAI, googleAI } from "@genkit-ai/google-genai";
 
@@ -114,7 +114,7 @@ export class GenkitTranslator implements ITranslator {
 
     const plugins =
       plugin === "vertexai"
-        ? [vertexAI({ location: vertexAILocation(config.location) })]
+        ? [vertexAI({ location: config.vertexAILocation })]
         : [googleAI({ apiKey: config.googleAIAPIKey })];
 
     this.client = genkit({
