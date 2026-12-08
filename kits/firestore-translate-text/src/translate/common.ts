@@ -19,7 +19,10 @@ import { v2 } from "@google-cloud/translate";
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { type Genkit, genkit, type ModelReference, z } from "genkit";
 import * as events from "../events";
-import type { ResolvedTranslateConfig } from "../export-config";
+import {
+  type ResolvedTranslateConfig,
+  vertexAILocation,
+} from "../export-config";
 import * as logs from "../logs";
 
 export type Translation = {
@@ -72,9 +75,7 @@ export class GenkitTranslator implements Translator {
 
     const plugins =
       config.geminiProvider === "vertexai"
-        ? // Current Gemini models are only served from Vertex AI's global
-          // endpoint, not from regional ones like us-central1.
-          [vertexAI({ location: "global" })]
+        ? [vertexAI({ location: vertexAILocation(config.region) })]
         : [googleAI({ apiKey: config.googleAiApiKey })];
 
     this.client = genkit({ plugins });

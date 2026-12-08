@@ -223,7 +223,9 @@ Cloud Translation API is still required whichever provider you choose.
   `gemini-2.5-pro` and `gemini-2.5-flash` use `gemini-3.8-flash`, and
   `gemini-2.5-flash-lite` uses `gemini-3.5-flash-lite`.
 - Like the extension, `TRANSLATION_PROVIDER: gemini-vertexai` calls Vertex AI
-  through its global endpoint, whatever region the function runs in.
+  in the `us` multi-region for a `us-*` function region and the `eu`
+  multi-region for a `europe-*` one. Any other region uses Vertex AI's `global`
+  endpoint, which has no data residency guarantee.
 - Duplicate entries in `LANGUAGES` are still collapsed.
 - A string input is translated into every language; a map input has each of its
   string values translated, with non-string values written as `null`.

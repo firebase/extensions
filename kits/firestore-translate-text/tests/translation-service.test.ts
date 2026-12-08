@@ -118,9 +118,7 @@ describe("GenkitTranslator", () => {
     expect(genkit).toHaveBeenCalledTimes(1);
   });
 
-  // Current Gemini models are only served from Vertex AI's global endpoint,
-  // so the function's region is not passed to the plugin.
-  test("registers the vertexai plugin against the global endpoint", () => {
+  test("registers the vertexai plugin against the multi-region", () => {
     new GenkitTranslator(
       makeConfig({
         provider: "gemini-vertexai",
@@ -128,19 +126,32 @@ describe("GenkitTranslator", () => {
       })
     );
 
-    expect(vertexAI).toHaveBeenCalledWith({ location: "global" });
+    // The default region is us-central1.
+    expect(vertexAI).toHaveBeenCalledWith({ location: "us" });
     expect(vertexAI.model).toHaveBeenCalledWith("gemini-4-carbon");
   });
 
   test.each([
-    ["no region is set", ""],
-    ["FUNCTION_REGION is set", undefined],
-  ])("uses the global endpoint when %s", (_, region) => {
-    vi.stubEnv("FUNCTION_REGION", "europe-west4");
-
+    ["us-central1", "us"],
+    ["us-east4", "us"],
+    ["europe-west1", "eu"],
+    ["asia-northeast1", "global"],
+    ["", "global"],
+  ])("maps region %j to Vertex AI location %s", (region, expected) => {
     new GenkitTranslator(makeConfig({ provider: "gemini-vertexai", region }));
 
-    expect(vertexAI.mock.lastCall?.[0]).toStrictEqual({ location: "global" });
+    expect(vertexAI.mock.lastCall?.[0]).toStrictEqual({ location: expected });
+  });
+
+  test("maps FUNCTION_REGION when no region is supplied", () => {
+    // resolveTranslateConfig reads FUNCTION_REGION when no region is supplied.
+    vi.stubEnv("FUNCTION_REGION", "europe-west4");
+
+    new GenkitTranslator(
+      makeConfig({ provider: "gemini-vertexai", region: undefined })
+    );
+
+    expect(vertexAI).toHaveBeenCalledWith({ location: "eu" });
   });
 
   test("returns the structured translation and logs completion", async () => {

@@ -80,6 +80,17 @@ function geminiProvider(provider: TranslationProvider): GeminiProvider {
   return provider === "gemini-googleai" ? "googleai" : "vertexai";
 }
 
+/**
+ * Vertex AI location for Gemini calls. Current Gemini models aren't served
+ * from single regions like us-central1, so use the `us` or `eu` multi-region
+ * that contains the function's region, and `global` for anywhere else.
+ */
+export function vertexAILocation(region?: string): string {
+  if (region?.startsWith("us-")) return "us";
+  if (region?.startsWith("europe-")) return "eu";
+  return "global";
+}
+
 export function resolveTranslateConfig(
   config: TranslateConfig
 ): ResolvedTranslateConfig {

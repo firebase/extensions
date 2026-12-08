@@ -1,6 +1,6 @@
 - fix: replace retired Gemini 2.5 models with Gemini 3.8 Flash (new default) and Gemini 3.5 Flash Lite. Instances still set to a retired model now use its replacement automatically.
 - feat: add Gemini 4 Carbon and Gemini 4 Neon as translation models
-- fix: call Gemini on Vertex AI through the global endpoint, since current Gemini models are not served from regional endpoints. The function's region is no longer used for the Vertex AI call.
+- fix: call Gemini on Vertex AI through the `us` or `eu` multi-region that contains the function's region (or `global` elsewhere), since current Gemini models are not served from single regions.
 
 - fix: an Eventarc publish failure no longer fails the function. A channel that was deleted or is unreachable answers `PERMISSION_DENIED`, and the publish was awaited before the work the function exists to do, so the document was never translated. The publish failure is now logged as a warning and the invocation continues. Deploys also declare `eventarcpublishing.googleapis.com`, so the API is enabled on your project whether or not you use events.
 
