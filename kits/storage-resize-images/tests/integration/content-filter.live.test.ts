@@ -16,7 +16,7 @@
 
 /**
  * Live integration tests for checkImageContent — these hit the real
- * Vertex AI Gemini 2.5 Flash API. They are skipped by default and only
+ * Vertex AI Gemini 3.8 Flash API. They are skipped by default and only
  * run when RUN_LIVE_CONTENT_FILTER_TESTS=true.
  *
  * Run locally:
@@ -57,6 +57,8 @@ function guessContentType(filePath: string): string {
 const runLive = process.env.RUN_LIVE_CONTENT_FILTER_TESTS === "true";
 const describeLive = runLive ? describe : describe.skip;
 
+const LOCATION = process.env.FUNCTION_REGION ?? "us-central1";
+
 describeLive(
   "checkImageContent (live, hits Vertex AI Gemini 3.8 Flash)",
   () => {
@@ -83,7 +85,8 @@ describeLive(
         safeImagePath,
         "BLOCK_ONLY_HIGH",
         null,
-        "image/jpeg"
+        "image/jpeg",
+        LOCATION
       );
       expect(result).toBe(true);
     }, 60_000);
@@ -93,7 +96,8 @@ describeLive(
         weaponImagePath,
         "BLOCK_LOW_AND_ABOVE",
         weaponPrompt,
-        "image/png"
+        "image/png",
+        LOCATION
       );
       expect(result).toBe(false);
     }, 60_000);
@@ -104,7 +108,8 @@ describeLive(
         safeImagePath,
         "BLOCK_LOW_AND_ABOVE",
         weaponPrompt,
-        "image/jpeg"
+        "image/jpeg",
+        LOCATION
       );
       expect(result).toBe(true);
     }, 60_000);
@@ -131,7 +136,8 @@ describeLive(
             borderlinePath as string,
             "BLOCK_LOW_AND_ABOVE",
             moderationPrompt,
-            borderlineContentType
+            borderlineContentType,
+            LOCATION
           );
           expect(result).toBe(false);
         }, 60_000);
@@ -141,7 +147,8 @@ describeLive(
             borderlinePath as string,
             "BLOCK_NONE",
             null,
-            borderlineContentType
+            borderlineContentType,
+            LOCATION
           );
           expect(result).toBe(true);
         }, 60_000);

@@ -92,7 +92,8 @@ export async function generateResizedImageHandler(
         localOriginalFile,
         config.contentFilterLevel,
         config.customFilterPrompt,
-        object.contentType ?? ""
+        object.contentType ?? "",
+        config.region
       );
       if (!passed) {
         blockedByFilter = true;

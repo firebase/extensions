@@ -25,10 +25,15 @@ import * as log from "./logs";
 const CONTENT_FILTER_MODEL = "gemini-3.8-flash";
 
 /**
- * Vertex AI location for the content filter. Current Gemini models are only
- * served from the global endpoint, not from regional ones like us-central1.
+ * Vertex AI location for the content filter. Current Gemini models aren't
+ * served from single regions like us-central1, so use the `us` or `eu`
+ * multi-region that contains the kit's region, and `global` for anywhere else.
  */
-const CONTENT_FILTER_LOCATION = "global";
+function contentFilterLocation(region?: string): string {
+  if (region?.startsWith("us-")) return "us";
+  if (region?.startsWith("europe-")) return "eu";
+  return "global";
+}
 
 const HARM_CATEGORIES = [
   "HARM_CATEGORY_HATE_SPEECH",
@@ -81,6 +86,7 @@ export async function checkImageContent(
   filterLevel: SafetyThreshold | null,
   prompt: string | null,
   contentType: string,
+  location?: string,
   maxAttempts = DEFAULT_MAX_ATTEMPTS
 ): Promise<boolean> {
   if (filterLevel === null && prompt === null) {
@@ -89,7 +95,7 @@ export async function checkImageContent(
   const imageBuffer = fs.readFileSync(localOriginalFile);
   const dataUrl = createImageDataUrl(imageBuffer, contentType);
   const ai = genkit({
-    plugins: [vertexAI({ location: CONTENT_FILTER_LOCATION })],
+    plugins: [vertexAI({ location: contentFilterLocation(location) })],
   });
 
   async function moderateImageOnce(): Promise<boolean> {
