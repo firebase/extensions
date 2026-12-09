@@ -1,0 +1,3 @@
+## Version 0.1.4
+
+- fix: update the `npm-shrinkwrap.json` pins of `@google-cloud/firestore` (9.1.0 to 9.4.1) and `uuid` (9.0.1 to 11.1.1). The shrinkwrap ships with the package and fixes these versions in your install, so `npm audit fix` in your project could not update them. This clears the 12 moderate advisories `npm audit` reported for 0.1.3: `@google-cloud/firestore` 9.4.1 no longer pulls in `rimraf`, `glob` and `minimatch`, and `uuid` is raised through an `overrides` entry because `@google-cloud/bigquery` 7 and the change tracker's Google Cloud client libraries still require `uuid` 9. No behaviour change.
