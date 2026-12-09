@@ -16,7 +16,7 @@
 
 /**
  * Live integration tests for checkImageContent — these hit the real
- * Vertex AI Gemini 2.5 Flash API. They are skipped by default and only
+ * Vertex AI Gemini 3.8 Flash API. They are skipped by default and only
  * run when RUN_LIVE_CONTENT_FILTER_TESTS=true.
  *
  * Run locally:
@@ -60,7 +60,7 @@ const describeLive = runLive ? describe : describe.skip;
 const LOCATION = process.env.FUNCTION_REGION ?? "us-central1";
 
 describeLive(
-  "checkImageContent (live, hits Vertex AI Gemini 2.5 Flash)",
+  "checkImageContent (live, hits Vertex AI Gemini 3.8 Flash)",
   () => {
     // test-jpg.jpg is the word "test" rendered as text — has actual content
     // for Gemini to evaluate. test-image.png is a tiny black square which

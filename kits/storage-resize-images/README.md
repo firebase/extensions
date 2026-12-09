@@ -357,10 +357,11 @@ bucket in region <region>`.
 - **`europe-north2` and `northamerica-south1`** have no Cloud Functions
   location, so the kit can't serve a bucket there. Keep the extension, or move
   the bucket.
-- **Content filtering** calls Vertex AI in the function's region (or
-  `us-central1` when it is unknown, such as from the library). Where Gemini
-  isn't served, filtering fails and images go to `FAILED_IMAGES_PATH`
-  unresized. Leave `CONTENT_FILTER_LEVEL=OFF` or pick a supported region.
+- **Content filtering** calls Gemini on Vertex AI in the `us` multi-region
+  for a `us-*` function region and the `eu` multi-region for a `europe-*` one,
+  as the extension does. Any other region (or an unknown one, such as from the
+  library) uses Vertex AI's `global` endpoint, which has no data residency
+  guarantee.
 
 Set `BUCKET_REGION` in `.env` before the first deploy.
 `functions:kits:install` and `ext:migrate` do this; with plain `firebase

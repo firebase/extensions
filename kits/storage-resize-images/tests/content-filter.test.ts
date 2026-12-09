@@ -15,9 +15,7 @@
  */
 
 /**
- * Parity with the extension's `__tests__/content-filter.test.ts`. The
- * extension imports `HarmBlockThreshold` from `@google-cloud/vertexai`; the
- * kit's thresholds are plain string literals, so they are written out here.
+ * Parity with the extension's `__tests__/content-filter.test.ts`.
  */
 
 import * as path from "node:path";
@@ -35,11 +33,13 @@ vi.mock("genkit", () => ({
   },
 }));
 
-vi.mock("@genkit-ai/vertexai", () => ({
-  __esModule: true,
-  default: vi.fn(),
-  gemini: vi.fn((version: string) => ({ name: `vertexai/${version}` })),
-}));
+// Mock the google-genai Vertex AI plugin
+vi.mock("@genkit-ai/google-genai", () => {
+  const vertexAI = Object.assign(vi.fn(), {
+    model: vi.fn((name: string) => ({ name: `vertexai/${name}` })),
+  });
+  return { __esModule: true, vertexAI };
+});
 
 vi.mock("../src/logs", () => ({
   contentFilterBlocked: vi.fn(),
@@ -49,7 +49,7 @@ vi.mock("../src/logs", () => ({
   retryScheduled: vi.fn(),
 }));
 
-import vertexAI from "@genkit-ai/vertexai";
+import { vertexAI } from "@genkit-ai/google-genai";
 import { checkImageContent } from "../src/content-filter";
 import * as log from "../src/logs";
 
@@ -78,33 +78,26 @@ describe("checkImageContent with mocks", () => {
     expect(result).toBe(true);
   });
 
-  it("should fall back to us-central1 when no region is available", async () => {
-    const result = await checkImageContent(
-      imagePath,
-      "BLOCK_ONLY_HIGH",
-      null,
-      "image/png"
-    );
+  it.each([
+    [undefined, "global"],
+    ["us-central1", "us"],
+    ["us-east4", "us"],
+    ["europe-west1", "eu"],
+    ["asia-northeast1", "global"],
+  ])(
+    "should call Vertex AI in the multi-region for region %s (%s)",
+    async (region, expected) => {
+      await checkImageContent(
+        imagePath,
+        "BLOCK_ONLY_HIGH",
+        null,
+        "image/png",
+        region
+      );
 
-    expect(result).toBe(true);
-    expect(vi.mocked(vertexAI)).toHaveBeenCalledWith(
-      expect.objectContaining({ location: "us-central1" })
-    );
-  });
-
-  it("should pass an explicit region through to the Vertex AI plugin", async () => {
-    await checkImageContent(
-      imagePath,
-      "BLOCK_ONLY_HIGH",
-      null,
-      "image/png",
-      "europe-west1"
-    );
-
-    expect(vi.mocked(vertexAI)).toHaveBeenCalledWith(
-      expect.objectContaining({ location: "europe-west1" })
-    );
-  });
+      expect(vi.mocked(vertexAI)).toHaveBeenCalledWith({ location: expected });
+    }
+  );
 
   it("should return true when the API response is positive", async () => {
     const mockGenerate = vi
@@ -219,7 +212,7 @@ describe("checkImageContent with mocks", () => {
     const callArgs = mockGenerate.mock.calls[0][0];
 
     expect(callArgs.model?.name ?? callArgs.model).toBe(
-      "vertexai/gemini-2.5-flash"
+      "vertexai/gemini-3.8-flash"
     );
     expect(callArgs.messages[0].role).toBe("user");
     expect(callArgs.messages[0].content[0].text).toBe(
@@ -271,7 +264,7 @@ describe("checkImageContent with mocks", () => {
     const callArgs = mockGenerate.mock.calls[0][0];
 
     expect(callArgs.messages[0].content[0].text).toContain(customPrompt);
-    expect(callArgs.config.maxOutputTokens).toBe(100);
+    expect(callArgs.config.maxOutputTokens).toBe(1024);
     expect(callArgs.output?.format).toBe("json");
   });
 
