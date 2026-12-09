@@ -7,12 +7,16 @@ on:
         description: "The package name to publish"
         required: true
         default: "@firebaseextensions/fs-bq-schema-views"
-permissions:
-  id-token: write
+
+permissions: {}
+
 jobs:
   publish_if_newer_version:
     runs-on: ubuntu-latest
     name: publish_if_newer_version
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -23,24 +27,42 @@ jobs:
           node-version: 24
       - name: NPM install
         run: npm install
-      - name: Publish BigQuery Schema Views
-        if:
-          ${{ github.event.inputs.package_name ==
-          '@firebaseextensions/fs-bq-schema-views'}}
+      - name: Pack npm package
+        id: pack
+        env:
+          PACKAGE_NAME: ${{ github.event.inputs.package_name }}
         run: |
-          cd firestore-bigquery-export/scripts/gen-schema-view
-          ${{ github.workspace }}/.github/workflows/scripts/npm_publish.sh
-      - name: Publish BigQuery Import Collection
-        if:
-          ${{ github.event.inputs.package_name ==
-          '@firebaseextensions/fs-bq-import-collection'}}
+          case "${PACKAGE_NAME}" in
+            "@firebaseextensions/fs-bq-schema-views")
+              pkg_dir="firestore-bigquery-export/scripts/gen-schema-view"
+              ;;
+            "@firebaseextensions/fs-bq-import-collection")
+              pkg_dir="firestore-bigquery-export/scripts/import"
+              ;;
+            "@firebaseextensions/firestore-bigquery-change-tracker")
+              pkg_dir="firestore-bigquery-export/firestore-bigquery-change-tracker"
+              ;;
+            *)
+              echo "Unsupported package_name: ${PACKAGE_NAME}" >&2
+              exit 1
+              ;;
+          esac
+          cd "${pkg_dir}"
+          "${GITHUB_WORKSPACE}/.github/workflows/scripts/npm_publish.sh" pack
+      - name: Authenticate to Google Cloud
+        if: steps.pack.outputs.should_publish == 'true'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: "projects/305452601764/locations/global/workloadIdentityPools/builders/providers/github"
+      - name: Set up Cloud SDK
+        if: steps.pack.outputs.should_publish == 'true'
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: Publish via OSS Exit Gate
+        if: steps.pack.outputs.should_publish == 'true'
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+          NPM_PACKAGE_NAME: ${{ steps.pack.outputs.package_name }}
+          NPM_PACKAGE_VERSION: ${{ steps.pack.outputs.package_version }}
         run: |
-          cd firestore-bigquery-export/scripts/import
-          ${{ github.workspace }}/.github/workflows/scripts/npm_publish.sh
-      - name: Publish BigQuery Change Tracker
-        if:
-          ${{ github.event.inputs.package_name ==
-          '@firebaseextensions/firestore-bigquery-change-tracker'}}
-        run: |
-          cd firestore-bigquery-export/firestore-bigquery-change-tracker
-          ${{ github.workspace }}/.github/workflows/scripts/npm_publish.sh
+          "${GITHUB_WORKSPACE}/.github/workflows/scripts/npm_publish.sh" publish \
+            "${TARBALL}" "${NPM_PACKAGE_NAME}" "${NPM_PACKAGE_VERSION}"
