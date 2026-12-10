@@ -6,6 +6,9 @@
   "engines": {
     "node": "22"
   },
+  "overrides": {
+    "protobufjs": "^7.6.6"
+  },
   "dependencies": {
     "firebase-admin": "^14.4.0",
     "firebase-functions": "^7.3.2"
