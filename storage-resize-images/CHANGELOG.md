@@ -1,6 +1,6 @@
 ## Version 0.3.8
 
-**Important:** the content filter's Gemini requests are now processed in the `us` or `eu` multi-region that contains the extension's region (`LOCATION`), instead of in `LOCATION` itself. Installs outside `us-*` and `europe-*` regions use Vertex AI's `global` endpoint, which has no data residency guarantee.
+**Important:** the content filter's Gemini requests are now processed in a multi-region instead of in the extension's region (`LOCATION`): `us` for `us-*` regions and `eu` for `europe-*` regions. Vertex AI's `eu` multi-region covers EU member states only, so installs in non-EU `europe-*` regions such as `europe-west2` (London) and `europe-west6` (Zurich) are processed in the EU. Installs outside `us-*` and `europe-*` regions use Vertex AI's `global` endpoint, which has no data residency guarantee.
 
 fix: switch the content filter from the retired `gemini-2.5-flash` model to `gemini-3.8-flash`
 

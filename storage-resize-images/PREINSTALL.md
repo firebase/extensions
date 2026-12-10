@@ -27,7 +27,7 @@ For example, say that you specify a max width of 200px and a max height of 100px
 
 This extension includes an optional content filtering system to automatically detect and block inappropriate images before resizing them. This feature leverages Google's AI models to analyze uploaded images and take action based on your specified filtering level.
 
-The content filter calls Gemini on Vertex AI. If the extension is installed in a `us-*` region, images are processed in the `us` multi-region; in a `europe-*` region, the `eu` multi-region. In any other region, the extension uses Vertex AI's `global` endpoint, which has no data residency guarantee.
+The content filter calls Gemini on Vertex AI. If the extension is installed in a `us-*` region, images are processed in the `us` multi-region; in a `europe-*` region, the `eu` multi-region. The `eu` multi-region covers EU member states only, so images from non-EU regions such as `europe-west2` (London) and `europe-west6` (Zurich) are processed in the EU. In any other region, the extension uses Vertex AI's `global` endpoint, which has no data residency guarantee.
 
 ##### Content Filter Levels
 

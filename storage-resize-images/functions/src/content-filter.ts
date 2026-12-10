@@ -26,9 +26,10 @@ const CONTENT_FILTER_MODEL = "gemini-3.8-flash";
 
 /**
  * Vertex AI location for the content filter. Current Gemini models aren't
- * served from single regions like us-central1, so use the `us` or `eu`
- * multi-region that contains the extension's region, and `global` for
- * anywhere else.
+ * served from single regions like us-central1, so map `us-*` regions to the
+ * `us` multi-region, `europe-*` regions to `eu`, and anything else to
+ * `global`. `eu` covers EU member states only, so non-EU regions such as
+ * europe-west2 (London) and europe-west6 (Zurich) are processed in the EU.
  */
 function contentFilterLocation(region = process.env.LOCATION): string {
   if (region?.startsWith("us-")) return "us";
