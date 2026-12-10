@@ -5,7 +5,8 @@
   "type": "module",
   "dependencies": {
     "firebase-admin": "^12.1.0",
-    "firebase-functions": "^4.9.0"
+    "firebase-functions": "^4.9.0",
+    "protobufjs": "^7.6.6"
   },
   "private": true
 }

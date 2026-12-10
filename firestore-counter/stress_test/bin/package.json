@@ -5,6 +5,7 @@
   "dependencies": {
     "@types/uuid": "^10.0.0",
     "firebase-admin": "^13.0.0",
+    "protobufjs": "^7.6.6",
     "uuid": "^14.0.0"
   },
   "devDependencies": {
