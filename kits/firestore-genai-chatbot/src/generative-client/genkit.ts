@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-import { enableFirebaseTelemetry } from "@genkit-ai/firebase";
 import {
   type GoogleAIPluginOptions,
   googleAI,
@@ -97,12 +96,15 @@ export class GenkitDiscussionClient extends DiscussionClient<
     };
 
     if (config.enableGenkitMonitoring) {
-      try {
-        enableFirebaseTelemetry();
-        logger.info("Genkit Monitoring enabled");
-      } catch (error) {
-        logger.error("Failed to enable Genkit Monitoring", error);
-      }
+      // Loaded only when monitoring is on: `@genkit-ai/firebase` pulls in
+      // Genkit's Google Cloud telemetry, which the OpenTelemetry 2.x SDK
+      // pinned in the shrinkwrap cannot load eagerly.
+      import("@genkit-ai/firebase")
+        .then(({ enableFirebaseTelemetry }) => enableFirebaseTelemetry())
+        .then(() => logger.info("Genkit Monitoring enabled"))
+        .catch((error) => {
+          logger.error("Failed to enable Genkit Monitoring", error);
+        });
     }
 
     return genkit(genkitConfig);
