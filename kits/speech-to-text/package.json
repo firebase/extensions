@@ -31,9 +31,9 @@
     "serve": "firebase emulators:start --only functions"
   },
   "dependencies": {
-    "@google-cloud/speech": "^7.1.0",
-    "@google-cloud/storage": "^7.0.0",
-    "firebase-admin": "^14.1.0",
+    "@google-cloud/speech": "^8.2.1",
+    "@google-cloud/storage": "^8.4.0",
+    "firebase-admin": "^14.5.1",
     "firebase-functions": "^7.4.0",
     "fluent-ffmpeg": "^2.1.3",
     "mkdirp": "^3.0.1"
