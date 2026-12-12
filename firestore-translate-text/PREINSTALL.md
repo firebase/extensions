@@ -39,6 +39,8 @@ This extension optionally supports using Gemini as an alternative to the Google 
 
 The extension can access the Gemini API via either Google AI (using an API key) or Vertex AI (using your Google Cloud project). If you choose Google AI, you will need to provide an API key upon installation, which you can create [here](https://ai.google.dev/gemini-api/docs/api-key). If you choose Vertex AI, the extension will use the Gemini models available in your Google Cloud project and does not require an API key.
 
+With Vertex AI, text is processed in the `us` multi-region if the extension is installed in a `us-*` region, and in the `eu` multi-region for a `europe-*` region. The `eu` multi-region covers EU member states only, so text from non-EU regions such as `europe-west2` (London) and `europe-west6` (Zurich) is processed in the EU. In any other region, the extension uses Vertex AI's `global` endpoint, which has no data residency guarantee.
+
 Gemini models are large language models (LLMs), which can provide more contextual understanding than traditional translation APIs. For example, in the sentence `I left my keys in the bank`, an LLM may be able to determine whether `bank` refers to a financial institution or a riverbank, and provide a more accurate translation.
 
 It is important to note that Gemini should only be used with sanitized input, as prompt injection is a possibility.

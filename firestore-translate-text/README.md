@@ -47,6 +47,8 @@ This extension optionally supports using Gemini as an alternative to the Google 
 
 The extension can access the Gemini API via either Google AI (using an API key) or Vertex AI (using your Google Cloud project). If you choose Google AI, you will need to provide an API key upon installation, which you can create [here](https://ai.google.dev/gemini-api/docs/api-key). If you choose Vertex AI, the extension will use the Gemini models available in your Google Cloud project and does not require an API key.
 
+With Vertex AI, text is processed in the `us` multi-region if the extension is installed in a `us-*` region, and in the `eu` multi-region for a `europe-*` region. The `eu` multi-region covers EU member states only, so text from non-EU regions such as `europe-west2` (London) and `europe-west6` (Zurich) is processed in the EU. In any other region, the extension uses Vertex AI's `global` endpoint, which has no data residency guarantee.
+
 Gemini models are large language models (LLMs), which can provide more contextual understanding than traditional translation APIs. For example, in the sentence `I left my keys in the bank`, an LLM may be able to determine whether `bank` refers to a financial institution or a riverbank, and provide a more accurate translation.
 
 It is important to note that Gemini should only be used with sanitized input, as prompt injection is a possibility.
@@ -89,7 +91,7 @@ To install an extension, your project must be on the [Blaze (pay as you go) plan
 * Translation Provider: Choose the translation provider to use for this extension. "Cloud Translation API" uses the standard Google Cloud Translation service (fast, cost-effective). "Gemini (Google AI)" leverages Google's Gemini models via Google AI Studio for more accurate and context-aware translations (requires Gemini API access and API key). "Gemini (Vertex AI)" uses Gemini models through Vertex AI in your Google Cloud project (requires Vertex AI access).
 
 
-* Gemini Model: Choose the Gemini model to use for translations. Consider model pricing, performance, and availability in your selected provider. This is only required if you select "AI Translations Using Gemini" as your translation model. By default, the extension uses Gemini 2.5 Flash for a balance of speed and cost.
+* Gemini Model: Choose the Gemini model to use for translations. Consider model pricing, performance, and availability in your selected provider. This is only required if you select "AI Translations Using Gemini" as your translation model. By default, the extension uses Gemini 3.8 Flash for a balance of speed and cost.
 
 
 * Google AI API Key: If you selected "AI Translations Using Gemini" and "Google AI" as the provider, provide your Google AI API key here. You can create an API key at: https://ai.google.dev/gemini-api/docs/api-key. This is not required if you use Vertex AI as the provider.
