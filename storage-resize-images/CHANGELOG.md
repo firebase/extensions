@@ -1,3 +1,13 @@
+## Version 0.3.8
+
+**Important:** the content filter's Gemini requests are now processed in a multi-region instead of in the extension's region (`LOCATION`): `us` for `us-*` regions and `eu` for `europe-*` regions. Vertex AI's `eu` multi-region covers EU member states only, so installs in non-EU `europe-*` regions such as `europe-west2` (London) and `europe-west6` (Zurich) are processed in the EU. Installs outside `us-*` and `europe-*` regions use Vertex AI's `global` endpoint, which has no data residency guarantee.
+
+fix: switch the content filter from the retired `gemini-2.5-flash` model to `gemini-3.8-flash`
+
+fix: raise the custom filter prompt's output token limit from 100 to 1024, so Gemini 3.8 Flash's thinking can't cut the answer off and let a blocked image through
+
+chore: switch the content filter from the `vertexai` Genkit plugin to `google-genai`, and call Vertex AI through the `us` or `eu` multi-region (or `global` elsewhere), since current Gemini models are not served from single regions
+
 ## Version 0.3.7
 
 fix: update dependencies to address security vulnerabilities

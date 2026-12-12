@@ -16,7 +16,6 @@
 
 import { checkImageContent } from "../src/content-filter";
 import * as path from "path";
-import { HarmBlockThreshold } from "@google-cloud/vertexai";
 import { ValidationError } from "@genkit-ai/core/schema";
 
 // Mock genkit module
@@ -28,12 +27,13 @@ jest.mock("genkit", () => ({
   },
 }));
 
-// Mock vertexAI module
-jest.mock("@genkit-ai/vertexai", () => ({
-  __esModule: true,
-  default: jest.fn(),
-  gemini: jest.fn((version: string) => ({ name: `vertexai/${version}` })),
-}));
+// Mock the google-genai Vertex AI plugin
+jest.mock("@genkit-ai/google-genai", () => {
+  const vertexAI = Object.assign(jest.fn(), {
+    model: jest.fn((name: string) => ({ name: `vertexai/${name}` })),
+  });
+  return { __esModule: true, vertexAI };
+});
 
 // Mock logs so we can assert on which filter-blocked log fired.
 jest.mock("../src/logs");
@@ -82,7 +82,7 @@ describe("checkImageContent with mocks", () => {
 
     const result = await checkImageContent(
       imagePath,
-      HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+      "BLOCK_MEDIUM_AND_ABOVE",
       null,
       "image/png"
     );
@@ -107,7 +107,7 @@ describe("checkImageContent with mocks", () => {
 
     const result = await checkImageContent(
       imagePath,
-      HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+      "BLOCK_LOW_AND_ABOVE",
       "Is this image containing inappropriate content?",
       "image/png"
     );
@@ -133,7 +133,7 @@ describe("checkImageContent with mocks", () => {
 
     const result = await checkImageContent(
       imagePath,
-      HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+      "BLOCK_MEDIUM_AND_ABOVE",
       null,
       "image/png",
       1
@@ -155,7 +155,7 @@ describe("checkImageContent with mocks", () => {
     await expect(
       checkImageContent(
         imagePath,
-        HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+        "BLOCK_MEDIUM_AND_ABOVE",
         null,
         "image/png",
         1
@@ -176,7 +176,7 @@ describe("checkImageContent with mocks", () => {
 
     await checkImageContent(
       imagePath,
-      HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+      "BLOCK_MEDIUM_AND_ABOVE",
       null,
       "image/png"
     );
@@ -187,7 +187,7 @@ describe("checkImageContent with mocks", () => {
 
     // Check basic structure without checking exact values of complex objects
     expect(callArgs.model?.name ?? callArgs.model).toBe(
-      "vertexai/gemini-2.5-flash"
+      "vertexai/gemini-3.8-flash"
     );
     expect(callArgs.messages[0].role).toBe("user");
     expect(callArgs.messages[0].content[0].text).toBe(
@@ -213,7 +213,7 @@ describe("checkImageContent with mocks", () => {
 
     await checkImageContent(
       imagePath,
-      HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+      "BLOCK_MEDIUM_AND_ABOVE",
       customPrompt,
       "image/png"
     );
@@ -223,7 +223,7 @@ describe("checkImageContent with mocks", () => {
     const callArgs = mockGenerate.mock.calls[0][0];
 
     expect(callArgs.messages[0].content[0].text).toContain(customPrompt);
-    expect(callArgs.config.maxOutputTokens).toBe(100);
+    expect(callArgs.config.maxOutputTokens).toBe(1024);
   });
 
   it("should test the image using both BLOCK_LOW_AND_ABOVE and BLOCK_ONLY_HIGH filters", async () => {
@@ -244,7 +244,7 @@ describe("checkImageContent with mocks", () => {
 
     let result = await checkImageContent(
       imagePath,
-      HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+      "BLOCK_LOW_AND_ABOVE",
       null,
       "image/png"
     );
@@ -268,7 +268,7 @@ describe("checkImageContent with mocks", () => {
 
     result = await checkImageContent(
       imagePath,
-      HarmBlockThreshold.BLOCK_ONLY_HIGH,
+      "BLOCK_ONLY_HIGH",
       null,
       "image/png"
     );
@@ -305,7 +305,7 @@ describe("checkImageContent with mocks", () => {
 
     const result = await checkImageContent(
       imagePath,
-      HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+      "BLOCK_LOW_AND_ABOVE",
       "Is this image inappropriate?",
       "image/png"
     );
@@ -334,7 +334,7 @@ describe("checkImageContent with mocks", () => {
 
     const result = await checkImageContent(
       imagePath,
-      HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+      "BLOCK_LOW_AND_ABOVE",
       "Is this image inappropriate?",
       "image/png"
     );
@@ -362,7 +362,7 @@ describe("checkImageContent with mocks", () => {
 
     const result = await checkImageContent(
       imagePath,
-      HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+      "BLOCK_LOW_AND_ABOVE",
       "prompt",
       "image/png"
     );
@@ -383,7 +383,7 @@ describe("checkImageContent with mocks", () => {
     await expect(
       checkImageContent(
         imagePath,
-        HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+        "BLOCK_LOW_AND_ABOVE",
         "prompt",
         "image/png",
         3
@@ -393,4 +393,37 @@ describe("checkImageContent with mocks", () => {
     expect(mockGenerate).toHaveBeenCalledTimes(3);
     expect(log.contentFilterBlocked).not.toHaveBeenCalled();
   }, 30000);
+});
+
+describe("checkImageContent Vertex AI location", () => {
+  const imagePath = path.join(__dirname, "gun-image.png");
+  const { genkit } = require("genkit");
+  const { vertexAI } = require("@genkit-ai/google-genai");
+  const originalLocation = process.env.LOCATION;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    genkit.mockImplementation(() => ({
+      generate: jest.fn().mockResolvedValue({ output: { response: "yes" } }),
+    }));
+  });
+
+  afterAll(() => {
+    process.env.LOCATION = originalLocation;
+  });
+
+  it.each([
+    ["us-central1", "us"],
+    ["europe-west1", "eu"],
+    ["asia-northeast1", "global"],
+  ])("LOCATION %s calls the plugin with %s", async (region, expected) => {
+    process.env.LOCATION = region;
+    await checkImageContent(
+      imagePath,
+      "BLOCK_LOW_AND_ABOVE",
+      null,
+      "image/png"
+    );
+    expect(vertexAI).toHaveBeenCalledWith({ location: expected });
+  });
 });
