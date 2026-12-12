@@ -1,3 +1,7 @@
+## Version 0.1.33
+
+fix: update dependencies to address security vulnerabilities
+
 ## Version 0.1.32
 
 fix: stop logging the Google AI API key. If you use the Google AI provider, we recommend rotating your API key.
