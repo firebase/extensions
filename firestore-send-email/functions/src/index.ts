@@ -181,6 +181,7 @@ async function deliver(ref: DocumentReference): Promise<void> {
       mailSettings: payload.sendGrid?.mailSettings,
       customArgs: payload.sendGrid?.customArgs,
       ipPoolName: payload.sendGrid?.ipPoolName,
+      disableFileAccess: true,
     };
 
     logs.info("Sending via transport.sendMail()", { mailOptions });

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { createTransport } from "nodemailer";
+import { createTransport, SendMailOptions } from "nodemailer";
 import { URL } from "url";
 import { invalidTlsOptions, invalidURI } from "./logs";
 import { AuthenticatonType, Config } from "./types";
@@ -95,7 +95,7 @@ export function setSmtpCredentials(config: Config) {
   } else {
     transport = createTransport(url.href, {
       tls: parseTlsOptions(config.tls),
-    });
+    } as SendMailOptions);
   }
 
   return transport;
