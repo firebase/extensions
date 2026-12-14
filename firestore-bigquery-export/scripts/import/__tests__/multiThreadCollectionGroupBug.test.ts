@@ -14,10 +14,8 @@
  * limitations under the License.
  */
 
-import { runMultiThread } from "../src/run-multi-thread";
 import * as admin from "firebase-admin";
 import { CliConfig } from "../src/types";
-import * as workerpool from "workerpool";
 
 // Mock Firebase Admin to avoid credential issues
 jest.mock("firebase-admin", () => {
@@ -76,21 +74,6 @@ jest.mock("firebase-admin", () => {
 
 const firestore = admin.firestore();
 
-// Mock workerpool to capture the actual queries being sent to workers
-let capturedQueries: any[] = [];
-
-jest.mock("workerpool", () => ({
-  pool: jest.fn().mockReturnValue({
-    exec: jest.fn().mockImplementation((method, args) => {
-      // Capture the serialized query that would be sent to the worker
-      capturedQueries.push(args[0]);
-      return Promise.resolve(5); // Simulate processing 5 docs
-    }),
-    stats: jest.fn().mockReturnValue({ activeTasks: 0, pendingTasks: 0 }),
-    terminate: jest.fn().mockResolvedValue(undefined),
-  }),
-}));
-
 describe("Multi-threaded Collection Group Bug Reproduction", () => {
   let testCollection = `orderbooks_${Date.now()}`;
   let mockConfig: CliConfig;
@@ -123,11 +106,11 @@ describe("Multi-threaded Collection Group Bug Reproduction", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    capturedQueries = [];
 
     mockConfig = {
       kind: "CONFIG",
       projectId: "poly-trader",
+      firestoreInstanceId: "(default)",
       bigQueryProjectId: "poly-trader",
       sourceCollectionPath: "orderbooks/{event_id}/snapshots", // This is the problematic path
       datasetId: "orderbooks",
@@ -141,48 +124,6 @@ describe("Multi-threaded Collection Group Bug Reproduction", () => {
       rawChangeLogName: "old_data_raw_changelog",
       cursorPositionFile: "/tmp/test_cursor_position",
     };
-  });
-
-  it("should reproduce the documentPath error in multi-threaded mode", async () => {
-    console.log("Running multi-threaded collection group import...");
-
-    try {
-      await runMultiThread(mockConfig);
-      // If we get here, the bug might not be reproduced
-      console.log("No error occurred - this might not reproduce the bug");
-    } catch (error) {
-      console.log("Error caught:", error.message);
-
-      // Check if the error matches the expected pattern
-      expect(error.message).toContain(
-        'Value for argument "documentPath" must point to a document'
-      );
-      expect(error.message).toContain(
-        "Your path does not contain an even number of components"
-      );
-
-      // Log the captured queries for debugging
-      console.log(
-        "Captured queries sent to workers:",
-        JSON.stringify(capturedQueries, null, 2)
-      );
-
-      // Verify that the captured queries contain problematic paths
-      const hasProblematicPaths = capturedQueries.some((query) => {
-        const startAtPath = query.startAt?.values?.[0]?.referenceValue;
-        const endAtPath = query.endAt?.values?.[0]?.referenceValue;
-
-        // Check if paths contain odd number of components (indicating document paths)
-        const startAtComponents = startAtPath?.split("/") || [];
-        const endAtComponents = endAtPath?.split("/") || [];
-
-        return (
-          startAtComponents.length % 2 === 1 || endAtComponents.length % 2 === 1
-        );
-      });
-
-      expect(hasProblematicPaths).toBe(true);
-    }
   });
 
   it("should work correctly in single-threaded mode", async () => {

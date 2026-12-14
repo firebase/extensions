@@ -90,6 +90,7 @@ describe("runMultiThread Partitioning with Firestore", () => {
     mockConfig = {
       kind: "CONFIG",
       projectId: "test-project",
+      firestoreInstanceId: "(default)",
       bigQueryProjectId: "test-bq-project",
       sourceCollectionPath: `${uniqueTestCollection}_0/subcoll/${uniqueTestCollection}`,
       datasetId: "testDataset",
