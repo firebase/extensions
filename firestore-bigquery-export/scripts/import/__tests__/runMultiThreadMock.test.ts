@@ -16,6 +16,8 @@
 
 import { runMultiThread } from "../src/run-multi-thread";
 import * as workerpool from "workerpool";
+import * as admin from "firebase-admin";
+import { getFirestore } from "firebase-admin/firestore";
 import { CliConfig } from "../src/types";
 import { cpus } from "os";
 
@@ -61,6 +63,7 @@ jest.mock("firebase-admin", () => {
   };
 
   return {
+    app: jest.fn().mockReturnValue({ name: "mock-app" }),
     firestore: jest.fn().mockReturnValue({
       collectionGroup: jest.fn().mockReturnValue({
         getPartitions: jest
@@ -70,6 +73,10 @@ jest.mock("firebase-admin", () => {
     }),
   };
 });
+
+jest.mock("firebase-admin/firestore", () => ({
+  getFirestore: jest.fn(() => jest.requireMock("firebase-admin").firestore()),
+}));
 
 // Mock workerpool
 jest.mock("workerpool", () => {
@@ -101,6 +108,7 @@ describe("runMultiThread", () => {
     mockConfig = {
       kind: "CONFIG",
       projectId: "test-project",
+      firestoreInstanceId: "(default)",
       bigQueryProjectId: "test-bq-project",
       sourceCollectionPath: "collection/doc/subcollection",
       datasetId: "testDataset",
@@ -128,6 +136,8 @@ describe("runMultiThread", () => {
       })
     );
 
+    expect(getFirestore).toHaveBeenCalledWith(admin.app());
+
     // Verify collection group query setup
     const firestore = require("firebase-admin").firestore();
     expect(firestore.collectionGroup).toHaveBeenCalledWith("subcollection");
@@ -137,6 +147,17 @@ describe("runMultiThread", () => {
 
     // Check total processed documents (5 partitions * 100 docs each)
     expect(total).toBe(500);
+  });
+
+  it("should use a non-default database in the main process and the workers", async () => {
+    await runMultiThread({ ...mockConfig, firestoreInstanceId: "other-db" });
+
+    expect(getFirestore).toHaveBeenCalledWith(admin.app(), "other-db");
+    const { exec } = workerpool.pool();
+    const workerDatabaseIds = (exec as jest.Mock).mock.calls.map(
+      ([, [, workerConfig]]) => workerConfig.firestoreInstanceId
+    );
+    expect(workerDatabaseIds).toEqual(Array(5).fill("other-db"));
   });
 
   it("should handle worker errors gracefully", async () => {
