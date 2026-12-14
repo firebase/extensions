@@ -36,9 +36,12 @@ jest.mock("os", () => ({
   cpus: jest.fn().mockReturnValue(Array.from({ length: 4 }, () => ({}))),
 }));
 
-// Mock Firebase Admin
-jest.mock("firebase-admin", () => {
-  // Create an iterator for partitions
+jest.mock("firebase-admin", () => ({
+  app: jest.fn().mockReturnValue({ name: "mock-app" }),
+}));
+
+// One mock database per database id, so tests can tell which one was queried
+jest.mock("firebase-admin/firestore", () => {
   const createPartitionsIterator = (numPartitions) => {
     let count = 0;
     return {
@@ -62,21 +65,23 @@ jest.mock("firebase-admin", () => {
     };
   };
 
+  const databases = {};
+
   return {
-    app: jest.fn().mockReturnValue({ name: "mock-app" }),
-    firestore: jest.fn().mockReturnValue({
-      collectionGroup: jest.fn().mockReturnValue({
-        getPartitions: jest
-          .fn()
-          .mockImplementation(() => createPartitionsIterator(5)),
-      }),
+    getFirestore: jest.fn((app, databaseId = "(default)") => {
+      if (!databases[databaseId]) {
+        databases[databaseId] = {
+          collectionGroup: jest.fn().mockReturnValue({
+            getPartitions: jest
+              .fn()
+              .mockImplementation(() => createPartitionsIterator(5)),
+          }),
+        };
+      }
+      return databases[databaseId];
     }),
   };
 });
-
-jest.mock("firebase-admin/firestore", () => ({
-  getFirestore: jest.fn(() => jest.requireMock("firebase-admin").firestore()),
-}));
 
 // Mock workerpool
 jest.mock("workerpool", () => {
@@ -136,14 +141,12 @@ describe("runMultiThread", () => {
       })
     );
 
-    expect(getFirestore).toHaveBeenCalledWith(admin.app());
-
     // Verify collection group query setup
-    const firestore = require("firebase-admin").firestore();
-    expect(firestore.collectionGroup).toHaveBeenCalledWith("subcollection");
-    expect(firestore.collectionGroup().getPartitions).toHaveBeenCalledWith(
-      mockConfig.batchSize
-    );
+    const db = getFirestore(admin.app());
+    expect(db.collectionGroup).toHaveBeenCalledWith("subcollection");
+    expect(
+      db.collectionGroup("subcollection").getPartitions
+    ).toHaveBeenCalledWith(mockConfig.batchSize);
 
     // Check total processed documents (5 partitions * 100 docs each)
     expect(total).toBe(500);
@@ -152,7 +155,10 @@ describe("runMultiThread", () => {
   it("should use a non-default database in the main process and the workers", async () => {
     await runMultiThread({ ...mockConfig, firestoreInstanceId: "other-db" });
 
-    expect(getFirestore).toHaveBeenCalledWith(admin.app(), "other-db");
+    expect(
+      getFirestore(admin.app(), "other-db").collectionGroup
+    ).toHaveBeenCalledWith("subcollection");
+    expect(getFirestore(admin.app()).collectionGroup).not.toHaveBeenCalled();
     const { exec } = workerpool.pool();
     const workerDatabaseIds = (exec as jest.Mock).mock.calls.map(
       ([, [, workerConfig]]) => workerConfig.firestoreInstanceId
