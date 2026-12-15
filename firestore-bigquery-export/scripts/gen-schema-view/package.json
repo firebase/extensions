@@ -60,5 +60,8 @@
     "ts-jest": "29.4.11",
     "ts-node": "^7.0.1",
     "typescript": "^5.0.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }

@@ -9,6 +9,9 @@
     "firebase-admin": "^13.0.0"
   },
   "dependencies": {
-    "uuid": "^8.3.2"
+    "uuid": "^11.1.1"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }
