@@ -114,7 +114,7 @@ export class GenkitTranslator implements ITranslator {
 
     const plugins =
       plugin === "vertexai"
-        ? [vertexAI({ location: process.env.LOCATION! })]
+        ? [vertexAI({ location: config.vertexAILocation })]
         : [googleAI({ apiKey: config.googleAIAPIKey })];
 
     this.client = genkit({

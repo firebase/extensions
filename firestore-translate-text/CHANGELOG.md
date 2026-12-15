@@ -1,3 +1,15 @@
+## Version 0.1.33
+
+**Important:** with Vertex AI, Gemini requests are now processed in a multi-region instead of in the extension's region (`LOCATION`): `us` for `us-*` regions and `eu` for `europe-*` regions. Vertex AI's `eu` multi-region covers EU member states only, so installs in non-EU `europe-*` regions such as `europe-west2` (London) and `europe-west6` (Zurich) are processed in the EU. Installs outside `us-*` and `europe-*` regions use Vertex AI's `global` endpoint, which has no data residency guarantee. The Google AI provider is unaffected.
+
+fix: replace retired Gemini 2.5 models with Gemini 3.8 Flash (new default) and Gemini 3.5 Flash Lite. Installs still set to a retired model now use its replacement automatically.
+
+feat: add Gemini 4 Carbon and Gemini 4 Neon as translation models
+
+fix: call Gemini on Vertex AI through the `us` or `eu` multi-region (or `global` elsewhere), since current Gemini models are not served from single regions
+
+chore: bump `genkit` and `@genkit-ai/google-genai` to 1.44, which supports multi-region Vertex AI locations
+
 ## Version 0.1.32
 
 fix: stop logging the Google AI API key. If you use the Google AI provider, we recommend rotating your API key.
