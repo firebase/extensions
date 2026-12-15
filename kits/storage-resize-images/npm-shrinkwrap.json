@@ -71,9 +71,9 @@
       "license": "MIT"
     },
     "node_modules/@firebase/app-check-interop-types": {
-      "version": "0.3.6",
-      "resolved": "https://registry.npmjs.org/@firebase/app-check-interop-types/-/app-check-interop-types-0.3.6.tgz",
-      "integrity": "sha512-XH0ap2SWWUivxMhy4s3yPWpu5q+6qHwo2cAMET8WkUSYM6cmqIGTkE7OvKt5xVswTdtROF3MkvDSCciJZ5BvJQ==",
+      "version": "0.3.5",
+      "resolved": "https://registry.npmjs.org/@firebase/app-check-interop-types/-/app-check-interop-types-0.3.5.tgz",
+      "integrity": "sha512-qId34pVZ2CXTmtu4ofW5leiI93DvnOvIcr/5GT7MZPw5WXAi6nZoU+g9cNRgl7K90UJSbK0cXxten4meYMPyZg==",
       "license": "Apache-2.0"
     },
     "node_modules/@firebase/app-types": {
@@ -92,51 +92,51 @@
       "license": "Apache-2.0"
     },
     "node_modules/@firebase/component": {
-      "version": "0.7.6",
-      "resolved": "https://registry.npmjs.org/@firebase/component/-/component-0.7.6.tgz",
-      "integrity": "sha512-M9+ay4ux2loCZdhZtzTiQZCuP3TSfJRQ4jBKRUj5iPZyJj7Rxch/9PL2DijRV8142Ma8fpdo7tu0Bh1IGtDi5w==",
+      "version": "0.7.5",
+      "resolved": "https://registry.npmjs.org/@firebase/component/-/component-0.7.5.tgz",
+      "integrity": "sha512-vuFDcL91Q+2ZuBJkyOh86T4q0B4ffNTDjc/A38tybO56odQABxRTFLTIowCWqAKeIcgo37GowWMVgFF73gD8Qw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@firebase/util": "1.15.4",
+        "@firebase/util": "1.15.3",
         "tslib": "^2.1.0"
       },
       "engines": {
-        "node": ">=24.12.0"
+        "node": ">=20.0.0"
       }
     },
     "node_modules/@firebase/database": {
-      "version": "1.1.8",
-      "resolved": "https://registry.npmjs.org/@firebase/database/-/database-1.1.8.tgz",
-      "integrity": "sha512-6MEWk+UNPiF0yVdC4dIfX3Hrr3zc6KXUBzAFED6sZMPD6NsmJfs/+fishQoJ6Uc6CGqVSgrl2rm/kVfx12jthg==",
+      "version": "1.1.5",
+      "resolved": "https://registry.npmjs.org/@firebase/database/-/database-1.1.5.tgz",
+      "integrity": "sha512-/JGpvszLoNXNgzilRXocigGfFF4hbcPA9wN1i1kjJx6oKkXgkHteZYl3lQs1lJX3ETDf6bv7zI15lPMVUp4sAQ==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@firebase/app-check-interop-types": "0.3.6",
+        "@firebase/app-check-interop-types": "0.3.5",
         "@firebase/auth-interop-types": "0.2.6",
-        "@firebase/component": "0.7.6",
+        "@firebase/component": "0.7.5",
         "@firebase/logger": "0.5.2",
-        "@firebase/util": "1.15.4",
+        "@firebase/util": "1.15.3",
         "faye-websocket": "0.11.4",
         "tslib": "^2.1.0"
       },
       "engines": {
-        "node": ">=24.12.0"
+        "node": ">=20.0.0"
       }
     },
     "node_modules/@firebase/database-compat": {
-      "version": "2.1.10",
-      "resolved": "https://registry.npmjs.org/@firebase/database-compat/-/database-compat-2.1.10.tgz",
-      "integrity": "sha512-476n1EijdCWGWeOCL6ST8zc/QWStrvdQfe22/0Gj4wp0yZuF+V145H312GSKis70DmrYfX81palekBxRGRTNpQ==",
+      "version": "2.1.7",
+      "resolved": "https://registry.npmjs.org/@firebase/database-compat/-/database-compat-2.1.7.tgz",
+      "integrity": "sha512-lBq9sJm8MnJINKJnkAKSOj2MbC66xGoSVCcGkPtstl+lkoKEBtD46qHLbuDgW/WbLPoKVm17RIN8BxHj+Z2F2w==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@firebase/component": "0.7.6",
-        "@firebase/database": "1.1.8",
-        "@firebase/database-types": "1.0.23",
+        "@firebase/component": "0.7.5",
+        "@firebase/database": "1.1.5",
+        "@firebase/database-types": "1.0.22",
         "@firebase/logger": "0.5.2",
-        "@firebase/util": "1.15.4",
+        "@firebase/util": "1.15.3",
         "tslib": "^2.1.0"
       },
       "engines": {
-        "node": ">=24.12.0"
+        "node": ">=20.0.0"
       },
       "peerDependencies": {
         "@firebase/app": "0.x",
@@ -152,13 +152,13 @@
       }
     },
     "node_modules/@firebase/database-types": {
-      "version": "1.0.23",
-      "resolved": "https://registry.npmjs.org/@firebase/database-types/-/database-types-1.0.23.tgz",
-      "integrity": "sha512-+nSXjrjM7nGvixjfv6nlXDd2El0UC1HVb86TO3rOzVGk/BV/qyfsrBKLZlMfa0q/W1/RIGK0VDStcf/jZ7XpRg==",
+      "version": "1.0.22",
+      "resolved": "https://registry.npmjs.org/@firebase/database-types/-/database-types-1.0.22.tgz",
+      "integrity": "sha512-YAZNXsjY9EQQ+pKw/3ax8n5FgolHC7Qew7EY5RceYdl0R2ZP+kCv1O0DkKlcceue8uQCOreHCNN7PWVFpY1Nug==",
       "license": "Apache-2.0",
       "dependencies": {
         "@firebase/app-types": "0.9.6",
-        "@firebase/util": "1.15.4"
+        "@firebase/util": "1.15.3"
       }
     },
     "node_modules/@firebase/logger": {
@@ -174,16 +174,16 @@
       }
     },
     "node_modules/@firebase/util": {
-      "version": "1.15.4",
-      "resolved": "https://registry.npmjs.org/@firebase/util/-/util-1.15.4.tgz",
-      "integrity": "sha512-gH8uzWK4Iar/utbiSDqYTaCFVI9rGDGgbGt6eebInKmobQ+jm5aWvDPsFG8YJ9aP+rk/gOYNWa7XFSTS1+aXbA==",
+      "version": "1.15.3",
+      "resolved": "https://registry.npmjs.org/@firebase/util/-/util-1.15.3.tgz",
+      "integrity": "sha512-c/z/gaIlaaLZEuGbE6sLUuJ61tskg1JghvhcNQzW948ASBinbVBBRnZTC4b4yt4LaEtJQkYlyzqLHcutFwEIvA==",
       "hasInstallScript": true,
       "license": "Apache-2.0",
       "dependencies": {
         "tslib": "^2.1.0"
       },
       "engines": {
-        "node": ">=24.12.0"
+        "node": ">=20.0.0"
       }
     },
     "node_modules/@genkit-ai/ai": {
