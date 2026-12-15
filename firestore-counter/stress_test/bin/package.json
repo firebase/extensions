@@ -11,6 +11,17 @@
     "prettier": "1.15.3",
     "typescript": "^3.5.2"
   },
+  "overrides": {
+    "gaxios": {
+      "uuid": "^11.1.1"
+    },
+    "google-gax": {
+      "uuid": "^11.1.1"
+    },
+    "teeny-request": {
+      "uuid": "^11.1.1"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "format": "prettier --write {,**/}*.{yaml,ts,md}"
