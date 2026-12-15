@@ -671,7 +671,7 @@ describe("handleQueryOnWrite prefilters validation", () => {
     });
 
     await expect(handleQueryOnWrite(event, ctx)).rejects.toThrow(
-      "Invalid prefilters: 1: Expected object, received number"
+      "Invalid prefilters: 1: Invalid input: expected record, received number"
     );
   });
 });

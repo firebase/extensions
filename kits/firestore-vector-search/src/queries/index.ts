@@ -19,7 +19,7 @@ import type { EmbedClient } from "../embeddings";
 import type { ResolvedVectorSearchConfig } from "../export-config";
 import type { FirestoreVectorStoreClient } from "../vector-store";
 
-export const prefilterSchema = z.record(z.any());
+export const prefilterSchema = z.record(z.string(), z.any());
 export type Prefilter = z.infer<typeof prefilterSchema>;
 
 const prefiltersSchema = z.array(prefilterSchema);
