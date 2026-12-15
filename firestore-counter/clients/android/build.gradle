@@ -1,72 +1,54 @@
-apply plugin: 'com.android.library'
-apply plugin: 'com.github.sherter.google-java-format'
-
 buildscript {
-    repositories {
-        google()
-        jcenter()
-        maven {
-            url "https://plugins.gradle.org/m2/"
-        }
-    }
     dependencies {
-        classpath 'com.android.tools.build:gradle:3.4.2'
-        classpath 'gradle.plugin.com.github.sherter.google-java-format:google-java-format-gradle-plugin:0.8'
+        constraints {
+            classpath('org.jdom:jdom2:2.0.6.1') {
+                because 'Mitigate CVE-2021-33813 (pulled in transitively by AGP via jetifier-processor)'
+            }
+        }
     }
 }
 
-allprojects {
-    repositories {
-        google()
-        jcenter()
-    }
+plugins {
+    id 'com.android.library' version '9.5.3'
+    id 'com.diffplug.spotless' version '8.12.0'
 }
 
 android {
-    compileSdkVersion 26
+    namespace = 'com.firebase.firestore.counter'
+    compileSdk = 36
 
     defaultConfig {
-        minSdkVersion 16
-        targetSdkVersion 26
-        versionCode 1
-        versionName "1.0"
+        minSdk = 24
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    publishing {
+        singleVariant('release') {
+            withSourcesJar()
         }
     }
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
-
-    implementation 'com.android.support:appcompat-v7:26.1.0'
-    implementation 'com.google.firebase:firebase-core:17.1.0'
-    implementation 'com.google.firebase:firebase-firestore:21.0.0'
+    implementation 'androidx.annotation:annotation:1.11.0'
+    implementation platform('com.google.firebase:firebase-bom:35.3.0')
+    implementation 'com.google.firebase:firebase-firestore'
 }
 
-task sourcesJar(type: Jar) {
-    classifier = 'sources'
-    from android.sourceSets.main.java.srcDirs
-}
-
-artifacts {
-    archives sourcesJar
-}
-
-googleJavaFormat {
-    toolVersion = '1.6'
-}
-tasks.googleJavaFormat {
-    source '.'
-    include '**/*.java'
-    exclude '**/generated/**'
-}
-tasks.verifyGoogleJavaFormat {
-    source '.'
-    include '**/*.java'
-    exclude '**/generated/**'
+spotless {
+    java {
+        target 'src/**/*.java'
+        googleJavaFormat('2.0.0').formatJavadoc(false)
+    }
 }
