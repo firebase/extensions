@@ -29,15 +29,24 @@ import { Expression } from "firebase-functions/params";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("firebase-admin", async () => {
-  const actual = await vi.importActual<typeof import("firebase-admin")>(
-    "firebase-admin"
+vi.mock("firebase-admin/app", async () => {
+  const actual = await vi.importActual<typeof import("firebase-admin/app")>(
+    "firebase-admin/app"
   );
   return {
     ...actual,
-    apps: [],
+    getApps: vi.fn(() => []),
     initializeApp: vi.fn(),
-    storage: vi.fn(() => ({ bucket: vi.fn(() => ({})) })),
+  };
+});
+
+vi.mock("firebase-admin/storage", async () => {
+  const actual = await vi.importActual<typeof import("firebase-admin/storage")>(
+    "firebase-admin/storage"
+  );
+  return {
+    ...actual,
+    getStorage: vi.fn(() => ({ bucket: vi.fn(() => ({})) })),
   };
 });
 

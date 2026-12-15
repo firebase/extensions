@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 
-import * as admin from "firebase-admin";
+import { getApps, initializeApp } from "firebase-admin/app";
+import { getStorage } from "firebase-admin/storage";
 import type { Role } from "firebase-functions/v2";
 import { requiresAPI, requiresRole } from "firebase-functions/v2";
 import { onObjectFinalized } from "firebase-functions/v2/storage";
@@ -83,8 +84,8 @@ function getContext(): HandlerContext {
   }
 
   const resolved = resolveResizeImagesConfig(configFromEnv());
-  if (admin.apps.length === 0) {
-    admin.initializeApp();
+  if (getApps().length === 0) {
+    initializeApp();
   }
 
   events.setupEventChannel();
@@ -92,7 +93,7 @@ function getContext(): HandlerContext {
 
   ctx = {
     config: resolved,
-    storage: admin.storage(),
+    storage: getStorage(),
   };
   return ctx;
 }
