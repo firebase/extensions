@@ -193,23 +193,16 @@ publish_package() {
       --ignore-scripts
   )
 
-  MANIFEST_PKG_NAME="${pkg_name}" MANIFEST_PKG_VERSION="${pkg_version}" node -e '
-    const fullName = process.env.MANIFEST_PKG_NAME;
-    const version = process.env.MANIFEST_PKG_VERSION;
-    const idx = fullName.indexOf("/");
-    const group =
-      fullName.startsWith("@") && idx !== -1
-        ? {
-            namespace: fullName.slice(0, idx),
-            packages: [{ name: fullName.slice(idx + 1), version }],
-          }
-        : { packages: [{ name: fullName, version }] };
-    const manifest = {
+  jq -n \
+    --arg scope "${pkg_scope}" \
+    --arg name "${pkg_short_name}" \
+    --arg version "${pkg_version}" '{
       publish_all: false,
-      publishing_groups: [group],
-    };
-    process.stdout.write(JSON.stringify(manifest, null, 2) + "\n");
-  ' > "${MANIFEST_FILE}"
+      publishing_groups: [
+        (if $scope != "" then {namespace: $scope} else {} end)
+        + {packages: [{name: $name, version: $version}]}
+      ]
+    }' > "${MANIFEST_FILE}"
 
   local manifest_suffix="${GITHUB_RUN_ID:-$(date +%s)}${GITHUB_RUN_ATTEMPT:+-${GITHUB_RUN_ATTEMPT}}"
   local manifest_uri="${EXIT_GATE_MANIFEST_BUCKET}/manifest-${pkg_short_name}-${pkg_version}-${manifest_suffix}.json"
