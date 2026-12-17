@@ -187,12 +187,12 @@
       }
     },
     "node_modules/@genkit-ai/ai": {
-      "version": "1.45.0",
-      "resolved": "https://registry.npmjs.org/@genkit-ai/ai/-/ai-1.45.0.tgz",
-      "integrity": "sha512-rEHpHF8PJDliVBoM+oAbDWrxx/m3ScV4jF5bLZpsq/9RW+JbxOHJGfC3blwV19mdY9wuBnRUGv7QBuimqPDYgw==",
+      "version": "1.44.0",
+      "resolved": "https://registry.npmjs.org/@genkit-ai/ai/-/ai-1.44.0.tgz",
+      "integrity": "sha512-fJfU+lP0fKspOYZhKJSYWWRGjZcpPreSLhaO4XwteT185OSEFesDQj/MVIVNkDSArvT4aj4rf6w47AWJoh4H1g==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@genkit-ai/core": "1.45.0",
+        "@genkit-ai/core": "1.44.0",
         "@opentelemetry/api": "^1.9.0",
         "@types/node": "^20.11.19",
         "colorette": "^2.0.20",
@@ -221,9 +221,9 @@
       "license": "MIT"
     },
     "node_modules/@genkit-ai/core": {
-      "version": "1.45.0",
-      "resolved": "https://registry.npmjs.org/@genkit-ai/core/-/core-1.45.0.tgz",
-      "integrity": "sha512-JAGVNc2GU8VH/PgHm5dS2WzZKpBuJY80HtnHSONwfzFlL33OPox5Ws+4C3QbRiUp/2P+6VgBPrITHxbCb8Nuvw==",
+      "version": "1.44.0",
+      "resolved": "https://registry.npmjs.org/@genkit-ai/core/-/core-1.44.0.tgz",
+      "integrity": "sha512-8G2S+yVCRJyFvnkYJEX8FcwrRtGRLNCZq0JWGAbSKfEbujWUaSintHvsgpiPE7Yh/8HtTrjrp9826132o/LHhw==",
       "license": "Apache-2.0",
       "dependencies": {
         "@opentelemetry/api": "^1.9.0",
@@ -253,13 +253,13 @@
       }
     },
     "node_modules/@genkit-ai/core/node_modules/accepts": {
-      "version": "1.3.9",
-      "resolved": "https://registry.npmjs.org/accepts/-/accepts-1.3.9.tgz",
-      "integrity": "sha512-rE953YTErUDjIGLSJLf0OXT8AsdAFY8mI6ghNtJxWLNz5LqNYWCIJ8QfIZlDQI+QtmVUOGB59UrxMVdZ1Kni9Q==",
+      "version": "1.3.8",
+      "resolved": "https://registry.npmjs.org/accepts/-/accepts-1.3.8.tgz",
+      "integrity": "sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw==",
       "license": "MIT",
       "dependencies": {
         "mime-types": "~2.1.34",
-        "negotiator": "~0.6.5"
+        "negotiator": "0.6.3"
       },
       "engines": {
         "node": ">= 0.6"
@@ -459,9 +459,9 @@
       }
     },
     "node_modules/@genkit-ai/core/node_modules/negotiator": {
-      "version": "0.6.5",
-      "resolved": "https://registry.npmjs.org/negotiator/-/negotiator-0.6.5.tgz",
-      "integrity": "sha512-vW9jHoEh5h9LhFq1ty5UHkTKj41A4KXFxNhGt9NjLgftg+90zM0JztED16gRa9p+b/8R36ACwBTomlsQVgXnFQ==",
+      "version": "0.6.3",
+      "resolved": "https://registry.npmjs.org/negotiator/-/negotiator-0.6.3.tgz",
+      "integrity": "sha512-+EUsqGPLsM+j/zdChZjsnX51g4XrHFOIXwfnCVPGlQk/k5giakcKsuxCObBRu6DSm9opw/O6slWbJdghQM4bBg==",
       "license": "MIT",
       "engines": {
         "node": ">= 0.6"
@@ -550,19 +550,19 @@
       }
     },
     "node_modules/@genkit-ai/firebase": {
-      "version": "1.45.0",
-      "resolved": "https://registry.npmjs.org/@genkit-ai/firebase/-/firebase-1.45.0.tgz",
-      "integrity": "sha512-CSRW4cMiIyCLcKp0Qi+wuUw0ZecwC6eRrLTB5UJ3cXIoQZ5MWUkM6TTJIVT9VN4VEqUT6jZq7WQQUvahH+gbLg==",
+      "version": "1.44.0",
+      "resolved": "https://registry.npmjs.org/@genkit-ai/firebase/-/firebase-1.44.0.tgz",
+      "integrity": "sha512-VZ0v588TJ+CL6gAziZelrnAAHmSPIjGAN/JroWLDLR2O55iWCYNMkcyBzPhkOI/1qLagTkosz98W/wxUGTBH/w==",
       "license": "Apache-2.0",
       "optional": true,
       "dependencies": {
-        "@genkit-ai/google-cloud": "^1.45.0"
+        "@genkit-ai/google-cloud": "^1.44.0"
       },
       "peerDependencies": {
         "@google-cloud/firestore": "^7.11.0",
         "firebase": ">=11.5.0",
         "firebase-admin": ">=12.2",
-        "genkit": "^1.45.0"
+        "genkit": "^1.44.0"
       },
       "peerDependenciesMeta": {
         "firebase": {
@@ -571,9 +571,9 @@
       }
     },
     "node_modules/@genkit-ai/google-cloud": {
-      "version": "1.45.0",
-      "resolved": "https://registry.npmjs.org/@genkit-ai/google-cloud/-/google-cloud-1.45.0.tgz",
-      "integrity": "sha512-M8gSiUlF7cFVNiPpNKpeAo/W6dlGIa71bCfGRHfL/3MsuUyQXd7BhcxIWd7UDO4KCSexF7OD8IRtTtKmAxpxIw==",
+      "version": "1.44.0",
+      "resolved": "https://registry.npmjs.org/@genkit-ai/google-cloud/-/google-cloud-1.44.0.tgz",
+      "integrity": "sha512-TPt3eEYH9kVKWbQHkKa9dqxPnhYpJk2OPc37cfjtRL1SckvPqOS0TxaUamUKtHcvEMZovZaS+QAvRextq9ftyA==",
       "license": "Apache-2.0",
       "optional": true,
       "dependencies": {
@@ -598,20 +598,20 @@
         "winston": "^3.12.0"
       },
       "peerDependencies": {
-        "genkit": "^1.45.0"
+        "genkit": "^1.44.0"
       }
     },
     "node_modules/@genkit-ai/google-genai": {
-      "version": "1.45.0",
-      "resolved": "https://registry.npmjs.org/@genkit-ai/google-genai/-/google-genai-1.45.0.tgz",
-      "integrity": "sha512-5H8cEsmapF/HAdY644i0l7c567RIbuYxJjgbIqh1prChomfmBx5qIQWi/EI5JKBuwMrz85HrVFPUEJlLD7jv0g==",
+      "version": "1.44.0",
+      "resolved": "https://registry.npmjs.org/@genkit-ai/google-genai/-/google-genai-1.44.0.tgz",
+      "integrity": "sha512-QTa52ZFSrphTJMay0tsyvjW3sAXmkBVcbdJp2TGkGMebBI7YEroG+vlneM7R/B8zSx6apDkTCLI9dUWgRoEPvA==",
       "license": "Apache-2.0",
       "dependencies": {
         "google-auth-library": "^9.14.2",
         "jsonpath-plus": "^10.3.0"
       },
       "peerDependencies": {
-        "genkit": "^1.45.0"
+        "genkit": "^1.44.0"
       }
     },
     "node_modules/@google-cloud/common": {
@@ -4275,9 +4275,9 @@
       }
     },
     "node_modules/acorn": {
-      "version": "8.19.2",
-      "resolved": "https://registry.npmjs.org/acorn/-/acorn-8.19.2.tgz",
-      "integrity": "sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==",
+      "version": "8.19.0",
+      "resolved": "https://registry.npmjs.org/acorn/-/acorn-8.19.0.tgz",
+      "integrity": "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==",
       "license": "MIT",
       "bin": {
         "acorn": "bin/acorn"
@@ -5445,13 +5445,13 @@
       }
     },
     "node_modules/genkit": {
-      "version": "1.45.0",
-      "resolved": "https://registry.npmjs.org/genkit/-/genkit-1.45.0.tgz",
-      "integrity": "sha512-D1HGIeu3b4fS6B0lrmWLxRh88pMtNWTAham/6ePWmG50v0FiP8P1EUpDM0oDv9//AHF9XVPBwAKbH0KnhonTOA==",
+      "version": "1.44.0",
+      "resolved": "https://registry.npmjs.org/genkit/-/genkit-1.44.0.tgz",
+      "integrity": "sha512-MBVpRavnfoPWm0D98mgFVRojIcPufj7Jv1ZRhh2MubWSC2CJN50de0YerxeO1aDbtBluCUxrsx9ol8Vetq6jnw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@genkit-ai/ai": "1.45.0",
-        "@genkit-ai/core": "1.45.0",
+        "@genkit-ai/ai": "1.44.0",
+        "@genkit-ai/core": "1.44.0",
         "uuid": "^10.0.0"
       }
     },
@@ -5843,9 +5843,9 @@
       }
     },
     "node_modules/is-core-module": {
-      "version": "2.19.0",
-      "resolved": "https://registry.npmjs.org/is-core-module/-/is-core-module-2.19.0.tgz",
-      "integrity": "sha512-9RFA8t3DI4yJRmG7MC+rbUmT7pRwW+YdIUdHqSmXgsjNdFNRqqWmlZm8iVxqL6SvuGXFK+MUhGZVPa68KUbZHw==",
+      "version": "2.18.0",
+      "resolved": "https://registry.npmjs.org/is-core-module/-/is-core-module-2.18.0.tgz",
+      "integrity": "sha512-qyax9fgaKOEC4qK8WZn7Q4IcoZC9RC1O1fFxRcRTq/oMMkWT/uXpqpXa12kzWR409zAt1drYN9N9BO26UmBCmw==",
       "license": "MIT",
       "dependencies": {
         "hasown": "^2.0.4"
@@ -8192,9 +8192,9 @@
       "license": "ISC"
     },
     "node_modules/ws": {
-      "version": "8.23.3",
-      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.3.tgz",
-      "integrity": "sha512-ezVYJPCegmCKBHT601xMRCmEkPIfkpOPwDjbAtrqG2JTYl5BlJgC5EUDoHRCq81oSMoqA0Tr0S4pns1xtL+PSg==",
+      "version": "8.23.1",
+      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.1.tgz",
+      "integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==",
       "license": "MIT",
       "engines": {
         "node": ">=10.0.0"
