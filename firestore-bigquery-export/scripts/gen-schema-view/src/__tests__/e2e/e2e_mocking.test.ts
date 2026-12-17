@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { jest } from "@jest/globals";
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { BigQuery } from "@google-cloud/bigquery";
 import { randomId } from "./helpers/setup";
 import {
@@ -51,7 +51,13 @@ jest.mock("firebase-admin", () => ({
   })),
 }));
 
+jest.mock("../../schema/genkit", () => ({
+  generateSchemaFilesWithGemini: jest.fn(),
+}));
+
 // Import the mocked modules
+import path from "path";
+import { generateSchemaFilesWithGemini } from "../../schema/genkit";
 import { parseConfig } from "../../config";
 import { readSchemas } from "../../schema-loader-utils";
 import { run } from "../..";
@@ -84,6 +90,58 @@ describe("e2e (mocking bq)", () => {
     (mockInitializeSchemaViewResources as jest.Mock<any>).mockResolvedValue(
       undefined
     );
+  });
+
+  test("should read the Gemini-generated schema from the configured schema directory", async () => {
+    const schemaName = "generated-schema";
+    const schemaDirectory = "./custom-schemas";
+
+    const schemas: { [schemaName: string]: FirestoreSchema } = {
+      [schemaName]: {
+        fields: [{ name: "name", type: "string" }],
+      },
+    };
+
+    (parseConfig as jest.Mock<() => Promise<CliConfig>>).mockResolvedValue({
+      projectId: "dev-extensions-testing",
+      bigQueryProjectId: "dev-extensions-testing",
+      datasetId: "dataset",
+      tableNamePrefix: "table",
+      schemas: {},
+      useGemini: true,
+      schemaDirectory,
+      geminiSchemaFileName: schemaName,
+    });
+
+    (
+      readSchemas as jest.Mock<
+        (paths: string[]) => { [schemaName: string]: FirestoreSchema }
+      >
+    ).mockReturnValue(schemas);
+
+    const result = await run();
+
+    expect(generateSchemaFilesWithGemini).toHaveBeenCalledTimes(1);
+
+    expect(generateSchemaFilesWithGemini).toHaveBeenCalledWith(
+      expect.objectContaining({
+        schemaDirectory,
+        geminiSchemaFileName: schemaName,
+      })
+    );
+
+    expect(readSchemas).toHaveBeenCalledWith([
+      path.join(schemaDirectory, `${schemaName}.json`),
+    ]);
+
+    expect(mockInitializeSchemaViewResources).toHaveBeenCalledWith(
+      "dataset",
+      "table",
+      schemaName,
+      schemas[schemaName]
+    );
+
+    expect(result).toBe(0);
   });
 
   test("should generate a schema view based on a basic dataset and schema", async () => {
