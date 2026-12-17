@@ -33,12 +33,12 @@ export const attachmentSchema = z
       .optional(),
     path: z.string().nullable().optional(),
     href: z.string().nullable().optional(),
-    httpHeaders: z.record(z.string()).nullable().optional(),
+    httpHeaders: z.record(z.string(), z.string()).nullable().optional(),
     contentType: z.string().nullable().optional(),
     contentDisposition: z.string().nullable().optional(),
     cid: z.string().nullable().optional(),
     encoding: z.string().nullable().optional(),
-    headers: z.record(z.string()).nullable().optional(),
+    headers: z.record(z.string(), z.string()).nullable().optional(),
     raw: z.string().nullable().optional(),
   })
   .passthrough()
@@ -78,7 +78,7 @@ const baseMessageSchema = z.object({
 });
 
 const standardMessageSchema = baseMessageSchema
-  .required({ subject: true })
+  .extend({ subject: z.string() })
   .refine((data) => !!data.text || !!data.html, {
     message: "At least one of 'text' or 'html' must be provided in message",
   });
@@ -88,9 +88,9 @@ const templateMessageSchema = baseMessageSchema.optional();
 const sendGridSchema = z
   .object({
     templateId: z.string().optional(),
-    dynamicTemplateData: z.record(z.any()).optional(),
-    mailSettings: z.record(z.any()).optional(),
-    customArgs: z.record(z.string()).optional(),
+    dynamicTemplateData: z.record(z.string(), z.any()).optional(),
+    mailSettings: z.record(z.string(), z.any()).optional(),
+    customArgs: z.record(z.string(), z.string()).optional(),
     ipPoolName: z.string().optional(),
   })
   .refine((data) => !data.dynamicTemplateData || data.templateId, {
@@ -101,7 +101,7 @@ const sendGridSchema = z
 
 const templateSchema = z.object({
   name: z.string().min(1, "Template name cannot be empty"),
-  data: z.record(z.any()).optional(),
+  data: z.record(z.string(), z.any()).optional(),
 });
 
 const recipientSchema = z.union([z.string(), z.array(z.string())]);
@@ -152,10 +152,11 @@ export function formatZodError(
           return `Field '${path}' must be a string`;
         if (issue.expected === "array")
           return `Field '${path}' must be an array`;
-        if (issue.expected === "object") return `Field '${path}' must be a map`;
+        if (issue.expected === "object" || issue.expected === "record")
+          return `Field '${path}' must be a map`;
         return `Field '${path}' must be ${issue.expected}`;
-      case "invalid_string":
-        if (issue.validation === "email")
+      case "invalid_format":
+        if (issue.format === "email")
           return `Field '${path}' must be a valid email address`;
         return `Field '${path}' is invalid`;
       case "too_small":
