@@ -37,5 +37,9 @@
   "devDependencies": {
     "typescript": "^5.9.3",
     "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "rimraf": "^6.1.4",
+    "uuid": "^11.1.1"
   }
 }
