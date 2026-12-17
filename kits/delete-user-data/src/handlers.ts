@@ -14,9 +14,14 @@
  * limitations under the License.
  */
 
-import type * as admin from "firebase-admin";
-import type { DocumentReference } from "firebase-admin/firestore";
+import type { Database } from "firebase-admin/database";
+import type {
+  DocumentReference,
+  Firestore,
+  WriteBatch,
+} from "firebase-admin/firestore";
 import { FieldPath } from "firebase-admin/firestore";
+import type { Storage } from "firebase-admin/storage";
 import chunk from "lodash.chunk";
 import * as events from "./events";
 import { getDatabaseUrl } from "./export-config";
@@ -31,9 +36,9 @@ import { runCustomSearchFunction } from "./runCustomSearchFunction";
 import { search } from "./search";
 
 export interface HandlerContext extends PublisherContext {
-  firestore: admin.firestore.Firestore;
-  storage: admin.storage.Storage;
-  database: admin.database.Database;
+  firestore: Firestore;
+  storage: Storage;
+  database: Database;
 }
 
 export interface DeleteMessageData {
@@ -52,7 +57,7 @@ export async function handleDeletion(
   ctx: HandlerContext
 ): Promise<void> {
   const { paths, uid } = data;
-  const batchArray: admin.firestore.WriteBatch[] = [];
+  const batchArray: WriteBatch[] = [];
   const invalidPaths: string[] = [];
 
   for (const chunkedPaths of chunk<string>(paths, 450)) {

@@ -31,8 +31,8 @@
     "serve": "firebase emulators:start --only functions"
   },
   "dependencies": {
-    "@google-cloud/pubsub": "^4.3.3",
-    "firebase-admin": "^13.2.0",
+    "@google-cloud/pubsub": "^6.4.1",
+    "firebase-admin": "^14.5.1",
     "firebase-functions": "^7.4.0",
     "lodash.chunk": "^4.2.0"
   },
