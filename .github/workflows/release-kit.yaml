@@ -141,30 +141,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Read & Validate CHANGELOG.md
-        id: changelog
-        working-directory: ${{ inputs.target_kit }}
-        run: |
-          CHANGELOG_FILE="CHANGELOG.md"
-
-          if [ ! -f "$CHANGELOG_FILE" ]; then
-            echo "::error file=${{ inputs.target_kit }}/CHANGELOG.md::CHANGELOG.md is missing! Releasing requires a CHANGELOG.md file."
-            exit 1
-          fi
-
-          NOTES=$(cat "$CHANGELOG_FILE")
-
-          if [ -z "$(echo "$NOTES" | tr -d '[:space:]')" ]; then
-            echo "::error file=${{ inputs.target_kit }}/CHANGELOG.md::CHANGELOG.md is empty! Please populate it with release notes before publishing."
-            exit 1
-          fi
-
-          # Output notes via multiline heredoc
-          EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
-          echo "notes<<$EOF" >> $GITHUB_OUTPUT
-          echo "$NOTES" >> $GITHUB_OUTPUT
-          echo "$EOF" >> $GITHUB_OUTPUT
-
       - name: Determine Next Version
         id: config
         working-directory: ${{ inputs.target_kit }}
@@ -244,6 +220,45 @@ jobs:
           echo "pkg_name=$PKG_NAME" >> $GITHUB_OUTPUT
           echo "tag_name=${PKG_NAME}@${NEW_VER}" >> $GITHUB_OUTPUT
 
+      # A changelog with "## Version X" headings keeps every version and ships
+      # whole in the npm package; only the section for this version becomes the
+      # GitHub Release notes. Release candidates share the section of the stable
+      # version they lead up to. A changelog without headings holds unreleased
+      # notes only: all of it is used, and a stable release clears it.
+      - name: Read & Validate CHANGELOG.md
+        id: changelog
+        working-directory: ${{ inputs.target_kit }}
+        env:
+          VERSION: ${{ steps.config.outputs.version }}
+          TARGET_KIT: ${{ inputs.target_kit }}
+        run: |
+          CHANGELOG_FILE="CHANGELOG.md"
+
+          if [ ! -f "$CHANGELOG_FILE" ]; then
+            echo "::error file=$TARGET_KIT/CHANGELOG.md::CHANGELOG.md is missing! Releasing requires a CHANGELOG.md file."
+            exit 1
+          fi
+
+          if grep -q '^## Version ' "$CHANGELOG_FILE"; then
+            NOTES=$(awk -v ver="${VERSION%%-*}" '/^## Version / { if (found) exit; found = ($3 == ver) } found' "$CHANGELOG_FILE")
+            if [ -z "$(echo "$NOTES" | tail -n +2 | tr -d '[:space:]')" ]; then
+              echo "::error file=$TARGET_KIT/CHANGELOG.md::CHANGELOG.md has no release notes under a '## Version ${VERSION%%-*}' heading. Please add them before publishing $VERSION."
+              exit 1
+            fi
+          else
+            NOTES=$(cat "$CHANGELOG_FILE")
+            if [ -z "$(echo "$NOTES" | tr -d '[:space:]')" ]; then
+              echo "::error file=$TARGET_KIT/CHANGELOG.md::CHANGELOG.md is empty! Please populate it with release notes before publishing."
+              exit 1
+            fi
+          fi
+
+          # Output notes via multiline heredoc
+          EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
+          echo "notes<<$EOF" >> $GITHUB_OUTPUT
+          echo "$NOTES" >> $GITHUB_OUTPUT
+          echo "$EOF" >> $GITHUB_OUTPUT
+
       - name: Install Dependencies & Build
         working-directory: ${{ inputs.target_kit }}
         env:
@@ -255,7 +270,7 @@ jobs:
           fi
           npm run build
 
-      - name: Apply Version Bump (Clear CHANGELOG on Stable Release Only)
+      - name: Apply Version Bump (Clear Unversioned CHANGELOG on Stable)
         working-directory: ${{ inputs.target_kit }}
         env:
           NEW_VER: ${{ steps.config.outputs.version }}
@@ -267,7 +282,7 @@ jobs:
           # so git commit/tag are done explicitly in the next step.
           npm version "$NEW_VER" --no-git-tag-version
 
-          if [ "$DRY_RUN" != "true" ] && [ "$IS_PRERELEASE" != "true" ]; then
+          if [ "$DRY_RUN" != "true" ] && [ "$IS_PRERELEASE" != "true" ] && ! grep -q '^## Version ' CHANGELOG.md; then
             echo "Stable release detected: clearing CHANGELOG.md..."
             > CHANGELOG.md
           fi
@@ -318,7 +333,7 @@ jobs:
           echo " Release Type:     $( [ "$IS_PRERELEASE" = "true" ] && echo "Release Candidate (RC)" || echo "Stable Release" )"
           echo " Functions RC:     $( [ "$USE_FIREBASE_FUNCTIONS_RC" = "true" ] && echo "Yes (firebase-functions@next)" || echo "No" )"
           echo " Git Tag Name:     $TAG_NAME"
-          echo " CHANGELOG State:  $( [ "$IS_PRERELEASE" = "true" ] && echo "Preserved" || echo "Will be cleared on publish" )"
+          echo " CHANGELOG State:  $( { [ "$IS_PRERELEASE" = "true" ] || grep -q '^## Version ' "$TARGET_KIT/CHANGELOG.md"; } && echo "Preserved" || echo "Will be cleared on publish" )"
           echo "----------------------------------------------------------"
           echo " Release Notes from CHANGELOG.md:"
           echo "$NOTES"
