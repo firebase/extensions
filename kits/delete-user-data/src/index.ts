@@ -16,10 +16,8 @@
 
 import { format } from "node:util";
 import { PubSub } from "@google-cloud/pubsub";
-import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
-import { getDatabase } from "firebase-admin/database";
+import * as admin from "firebase-admin";
 import { getFirestore } from "firebase-admin/firestore";
-import { getStorage } from "firebase-admin/storage";
 import type { CloudEvent, Role } from "firebase-functions/v2";
 import { requiresAPI, requiresRole } from "firebase-functions/v2";
 import { onUserDeleted } from "firebase-functions/v2/identity";
@@ -90,9 +88,9 @@ function getContext(): HandlerContext {
     resolved.rtdbLocation
   );
 
-  if (getApps().length === 0) {
-    initializeApp({
-      credential: applicationDefault(),
+  if (admin.apps.length === 0) {
+    admin.initializeApp({
+      credential: admin.credential.applicationDefault(),
       ...(databaseURL ? { databaseURL } : {}),
     });
   }
@@ -102,11 +100,11 @@ function getContext(): HandlerContext {
 
   ctx = {
     firestore: getFirestore(resolved.firestoreDatabaseId),
-    storage: getStorage(),
+    storage: admin.storage(),
     // Resolved on first use. Without a configured RTDB instance there is no
-    // databaseURL to initialize the app with, and getDatabase() throws.
+    // databaseURL to initialize the app with, and admin.database() throws.
     get database() {
-      return getDatabase();
+      return admin.database();
     },
     pubsub: new PubSub({ projectId: resolved.projectId }),
     config: resolved,

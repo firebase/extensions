@@ -31,8 +31,8 @@
     "serve": "firebase emulators:start --only functions"
   },
   "dependencies": {
-    "@google-cloud/pubsub": "^6.4.1",
-    "firebase-admin": "^14.5.1",
+    "@google-cloud/pubsub": "^4.3.3",
+    "firebase-admin": "^13.2.0",
     "firebase-functions": "^7.4.0",
     "lodash.chunk": "^4.2.0"
   },
@@ -40,5 +40,8 @@
     "@types/lodash.chunk": "^4.2.7",
     "typescript": "^5.9.3",
     "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }

@@ -14,11 +14,7 @@
  * limitations under the License.
  */
 
-import type {
-  DocumentData,
-  DocumentReference,
-  Firestore,
-} from "firebase-admin/firestore";
+import type * as admin from "firebase-admin";
 import {
   type PublisherContext,
   publishSearch,
@@ -27,9 +23,9 @@ import {
 export const search = async (
   uid: string,
   depth: number,
-  db: Firestore,
+  db: admin.firestore.Firestore,
   ctx: PublisherContext,
-  document?: DocumentReference<DocumentData>
+  document?: admin.firestore.DocumentReference<admin.firestore.DocumentData>
 ): Promise<void> => {
   const collections = !document
     ? await db.listCollections()

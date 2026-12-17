@@ -14,11 +14,14 @@
  * limitations under the License.
  */
 
-import type { Firestore } from "firebase-admin/firestore";
+import type * as admin from "firebase-admin";
 
 const MAX_RETRY_ATTEMPTS = 3;
 
-export const recursiveDelete = async (path: string, db: Firestore) => {
+export const recursiveDelete = async (
+  path: string,
+  db: admin.firestore.Firestore
+) => {
   // Recursively delete a reference and log the references of failures.
   const bulkWriter = db.bulkWriter();
 
