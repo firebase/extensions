@@ -41,7 +41,8 @@
   "overrides": {
     "@firebaseextensions/firestore-bigquery-change-tracker": {
       "firebase-functions": "$firebase-functions"
-    }
+    },
+    "uuid": "^11.1.1"
   },
   "devDependencies": {
     "@types/lodash": "^4.17.0",
