@@ -31,13 +31,16 @@
     "serve": "firebase emulators:start --only functions"
   },
   "dependencies": {
-    "@google-cloud/firestore": "^9.4.1",
-    "@google-cloud/storage": "^8.4.0",
-    "firebase-admin": "^14.5.1",
+    "@google-cloud/firestore": "^7.11.0",
+    "@google-cloud/storage": "^7.19.0",
+    "firebase-admin": "^13.2.0",
     "firebase-functions": "^7.4.0"
   },
   "devDependencies": {
     "typescript": "^5.9.3",
     "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }

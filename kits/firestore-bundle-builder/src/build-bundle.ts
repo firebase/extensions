@@ -20,6 +20,7 @@ import type {
   Query,
   WhereFilterOp,
 } from "@google-cloud/firestore";
+import type { firestore } from "firebase-admin";
 import { HttpsError } from "firebase-functions/v1/https";
 import * as logger from "firebase-functions/logger";
 
@@ -275,11 +276,11 @@ export function buildQuery(
 }
 
 function handleCondition(
-  ref: Query,
+  ref: firestore.Query,
   c: QueryConditionSpec,
   params: ParamsSpec,
   paramValues: { [key: string]: string }
-): Query {
+): firestore.Query {
   if (Object.keys(c).length !== 1) {
     throw new Error(
       `Query 'conditions' may only have one key each. Found: ${JSON.stringify(

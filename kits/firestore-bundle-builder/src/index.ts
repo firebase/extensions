@@ -25,8 +25,7 @@
  */
 
 import { Storage } from "@google-cloud/storage";
-import { getApps, initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import * as admin from "firebase-admin";
 import { logger } from "firebase-functions";
 import { onRequest } from "firebase-functions/https";
 import type { Role } from "firebase-functions/v2";
@@ -63,8 +62,8 @@ for (const { api, reason } of REQUIRED_APIS) {
   requiresAPI(api, reason);
 }
 
-if (getApps().length === 0) {
-  initializeApp();
+if (admin.apps.length === 0) {
+  admin.initializeApp();
 }
 
 // Resolve the runtime config once, on first use, never at module load. On the
@@ -75,7 +74,7 @@ let ctx: HandlerContext | null = null;
 function getContext(): HandlerContext {
   if (!ctx) {
     const resolved = resolveConfig(configFromEnv());
-    const db = getFirestore();
+    const db = admin.firestore();
 
     // An empty bucket name disables the Storage cache (legacy behaviour).
     const bucket = resolved.bundleStorageBucket

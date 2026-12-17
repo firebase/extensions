@@ -38,13 +38,10 @@ vi.mock("firebase-functions/https", () => ({ onRequest }));
 
 const initializeApp = vi.fn();
 
-vi.mock("firebase-admin/app", () => ({
-  getApps: vi.fn(() => []),
+vi.mock("firebase-admin", () => ({
+  apps: [],
   initializeApp,
-}));
-
-vi.mock("firebase-admin/firestore", () => ({
-  getFirestore: vi.fn(() => ({ collection: vi.fn() })),
+  firestore: vi.fn(() => ({ collection: vi.fn() })),
 }));
 
 vi.mock("@google-cloud/storage", () => ({
