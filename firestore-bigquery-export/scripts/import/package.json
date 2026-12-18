@@ -15,7 +15,7 @@
     "compile": "tsc",
     "import": "node ./lib/index.js",
     "prepare": "npm run build",
-    "test:local": "jest --testPathIgnorePatterns=e2e.test.ts --forceExit",
+    "test:local": "jest --testPathIgnorePatterns=e2e.test.ts --testPathIgnorePatterns=__tests__/runMultiThread.test.ts --forceExit",
     "test:all": "jest",
     "test:e2e": "jest e2e.test.ts"
   },
@@ -49,5 +49,8 @@
     "rimraf": "^2.6.3",
     "ts-jest": "29.4.11",
     "typescript": "^5.0.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }

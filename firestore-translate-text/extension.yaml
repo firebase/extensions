@@ -13,7 +13,7 @@
 # limitations under the License.
 
 name: firestore-translate-text
-version: 0.1.32
+version: 0.1.33
 specVersion: v1beta
 
 tags: [ai]
@@ -158,21 +158,20 @@ params:
       Choose the Gemini model to use for translations. Consider model pricing,
       performance, and availability in your selected provider. This is only
       required if you select "AI Translations Using Gemini" as your translation
-      model. By default, the extension uses Gemini 2.5 Flash for a balance of
+      model. By default, the extension uses Gemini 3.8 Flash for a balance of
       speed and cost.
     type: select
     required: false
     options:
-      - label:
-          Gemini 2.5 Pro (highest quality, expensive, large max output size)
-        value: gemini-2.5-pro
-      - label:
-          Gemini 2.5 Flash (cost-effective, high quality, large max output size)
-        value: gemini-2.5-flash
-      - label:
-          Gemini 2.5 Flash Lite (cheap, good quality, large max output size)
-        value: gemini-2.5-flash-lite
-    default: gemini-2.5-flash
+      - label: Gemini 4 Carbon (most capable)
+        value: gemini-4-carbon
+      - label: Gemini 4 Neon (faster responses than Carbon)
+        value: gemini-4-neon
+      - label: Gemini 3.8 Flash (cost-effective, high quality)
+        value: gemini-3.8-flash
+      - label: Gemini 3.5 Flash Lite (cheapest, good quality)
+        value: gemini-3.5-flash-lite
+    default: gemini-3.8-flash
 
   - param: GOOGLE_AI_API_KEY
     label: Google AI API Key
