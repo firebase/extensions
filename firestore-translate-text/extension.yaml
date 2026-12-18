@@ -51,6 +51,10 @@ apis:
 roles:
   - role: datastore.user
     reason: Allows the extension to write translated strings to Cloud Firestore.
+  - role: aiplatform.user
+    reason:
+      Allows use of Gemini models through Vertex AI, if selected as the
+      translation provider.
 
 resources:
   - name: fstranslate
@@ -171,6 +175,12 @@ params:
         value: gemini-3.8-flash
       - label: Gemini 3.5 Flash Lite (cheapest, good quality)
         value: gemini-3.5-flash-lite
+      - label: Gemini 2.5 Pro (retired, uses Gemini 3.8 Flash)
+        value: gemini-2.5-pro
+      - label: Gemini 2.5 Flash (retired, uses Gemini 3.8 Flash)
+        value: gemini-2.5-flash
+      - label: Gemini 2.5 Flash Lite (retired, uses Gemini 3.5 Flash Lite)
+        value: gemini-2.5-flash-lite
     default: gemini-3.8-flash
 
   - param: GOOGLE_AI_API_KEY

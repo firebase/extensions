@@ -46,7 +46,7 @@ describe("resolveGeminiModel", () => {
     expect(resolveGeminiModel("gemini-4-carbon")).toBe("gemini-4-carbon");
   });
 
-  test("default and replacement models are all options in extension.yaml", () => {
+  test("default, replacement and retired models are all options in extension.yaml", () => {
     const extensionYaml = yaml.safeLoad(
       readFileSync(pathResolve(__dirname, "../../../extension.yaml"), "utf8")
     ) as any;
@@ -60,7 +60,7 @@ describe("resolveGeminiModel", () => {
       expect(values).toContain(replacement);
     }
     for (const retired of Object.keys(RETIRED_GEMINI_MODELS)) {
-      expect(values).not.toContain(retired);
+      expect(values).toContain(retired);
     }
   });
 });

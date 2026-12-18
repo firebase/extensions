@@ -17,7 +17,9 @@
 /**
  * Gemini models that have been retired, mapped to the model that replaces them.
  * Installs created before the model list changed may still have one of these
- * set, so swap it for a model that works.
+ * set, so swap it for a model that works. They must stay as GEMINI_MODEL
+ * options in extension.yaml: an update is rejected if an install's current
+ * value is not an option, so this mapping would never run.
  */
 export const RETIRED_GEMINI_MODELS: Record<string, string> = {
   "gemini-2.5-pro": "gemini-3.8-flash",

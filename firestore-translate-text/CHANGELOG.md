@@ -10,6 +10,10 @@ fix: call Gemini on Vertex AI through the `us` or `eu` multi-region (or `global`
 
 chore: bump `genkit` and `@genkit-ai/google-genai` to 1.44, which supports multi-region Vertex AI locations
 
+fix: grant the Vertex AI User role (`aiplatform.user`), so the Gemini (Vertex AI) provider works without granting it by hand
+
+fix: name the target language in Gemini prompts, since some models misread a bare language code such as `it`
+
 ## Version 0.1.32
 
 fix: stop logging the Google AI API key. If you use the Google AI provider, we recommend rotating your API key.
