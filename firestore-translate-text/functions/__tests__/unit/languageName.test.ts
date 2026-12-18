@@ -37,3 +37,49 @@ describe("describeLanguage", () => {
     );
   });
 });
+
+describe("GenkitTranslator prompt", () => {
+  afterEach(() => {
+    jest.resetModules();
+    jest.dontMock("@genkit-ai/google-genai");
+    jest.dontMock("genkit");
+  });
+
+  test("names the target language as well as its code", async () => {
+    jest.resetModules();
+    process.env.LANGUAGES = process.env.LANGUAGES || "en";
+    process.env.TRANSLATION_PROVIDER =
+      process.env.TRANSLATION_PROVIDER || "translate";
+    const generate = jest.fn(async () => ({
+      output: { translation: "Grazie mille" },
+      text: "Grazie mille",
+    }));
+    jest.doMock("@genkit-ai/google-genai", () => ({
+      __esModule: true,
+      vertexAI: Object.assign(
+        jest.fn(() => ({})),
+        { model: jest.fn((name: string) => ({ name })) }
+      ),
+      googleAI: Object.assign(jest.fn(), { model: jest.fn() }),
+    }));
+    jest.doMock("genkit", () => ({
+      __esModule: true,
+      genkit: jest.fn(() => ({ generate })),
+      z: { object: jest.fn(() => ({})), string: jest.fn() },
+    }));
+
+    const { GenkitTranslator } = require("../../src/translate/common");
+    const translator = new GenkitTranslator({
+      plugin: "vertexai",
+      model: "gemini-3.5-flash-lite",
+    });
+
+    await expect(
+      translator.translate("Thank you very much", "it")
+    ).resolves.toBe("Grazie mille");
+    const { prompt } = (generate.mock.calls[0] as any[])[0];
+    expect(prompt).toContain(
+      'Translate the following text to Italian (language code "it")\n'
+    );
+  });
+});

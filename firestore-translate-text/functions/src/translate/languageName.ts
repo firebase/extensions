@@ -22,9 +22,7 @@
 export function describeLanguage(code: string): string {
   let name: string | undefined;
   try {
-    name = new (Intl as any).DisplayNames(["en"], { type: "language" }).of(
-      code
-    );
+    name = new Intl.DisplayNames(["en"], { type: "language" }).of(code);
   } catch {
     // Not a well-formed language tag.
   }
