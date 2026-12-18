@@ -21,6 +21,7 @@ import { FirestoreBigQuerySchemaViewFactory, FirestoreSchema } from "./schema";
 import { readSchemas } from "./schema-loader-utils";
 import { parseConfig } from "./config";
 import { generateSchemaFilesWithGemini } from "./schema/genkit";
+import path from "path";
 
 export async function run(): Promise<number> {
   const config = await parseConfig();
@@ -45,7 +46,12 @@ export async function run(): Promise<number> {
   if (config.useGemini) {
     try {
       await generateSchemaFilesWithGemini(config);
-      schemas = readSchemas([`./schemas/${config.geminiSchemaFileName}.json`]);
+      schemas = readSchemas([
+        path.join(
+          config.schemaDirectory!,
+          `${config.geminiSchemaFileName}.json`
+        ),
+      ]);
 
       console.log("Schema file generated successfully.");
     } catch (error) {
