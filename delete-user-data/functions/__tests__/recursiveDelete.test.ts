@@ -32,7 +32,7 @@ describe("recursiveDelete", () => {
 
   test("successfully deletes a document reference", async () => {
     const ref = "documents/doc1";
-    db.doc(ref).create({
+    await db.doc(ref).create({
       foo: "bar",
     });
 
@@ -46,7 +46,7 @@ describe("recursiveDelete", () => {
 
   test("successfully deletes a collection reference", async () => {
     const ref = "documents/doc1/collection1";
-    db.collection(ref).add({
+    await db.collection(ref).add({
       foo: "bar",
     });
 
@@ -61,7 +61,7 @@ describe("recursiveDelete", () => {
   test("successfully deletes a document with a subcollection", async () => {
     const parentRef = "documents/doc1";
     const ref = "documents/doc1/collection1/doc2/collection2";
-    db.collection(ref).add({
+    await db.collection(ref).add({
       foo: "bar",
     });
 
