@@ -19,10 +19,13 @@
  * bare codes (Gemini 3.5 Flash Lite translates to "it" as Hebrew), so name the
  * language as well as the code.
  */
+let displayNames: Intl.DisplayNames | undefined;
+
 export function describeLanguage(code: string): string {
   let name: string | undefined;
   try {
-    name = new Intl.DisplayNames(["en"], { type: "language" }).of(code);
+    displayNames ??= new Intl.DisplayNames(["en"], { type: "language" });
+    name = displayNames.of(code);
   } catch {
     // Not a well-formed language tag.
   }
