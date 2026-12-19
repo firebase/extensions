@@ -14,12 +14,28 @@
  * limitations under the License.
  */
 
-import vertexAI, { gemini } from "@genkit-ai/vertexai";
+import { vertexAI } from "@genkit-ai/google-genai";
 import { genkit, z } from "genkit";
 import type { SafetyThreshold } from "./config";
 import * as fs from "fs";
 import * as log from "./logs";
 import { globalRetryQueue } from "./global";
+
+/** Vertex AI Gemini model used for the content filter. */
+const CONTENT_FILTER_MODEL = "gemini-3.8-flash";
+
+/**
+ * Vertex AI location for the content filter. Current Gemini models aren't
+ * served from single regions like us-central1, so map `us-*` regions to the
+ * `us` multi-region, `europe-*` regions to `eu`, and anything else to
+ * `global`. `eu` covers EU member states only, so non-EU regions such as
+ * europe-west2 (London) and europe-west6 (Zurich) are processed in the EU.
+ */
+function contentFilterLocation(region = process.env.LOCATION): string {
+  if (region?.startsWith("us-")) return "us";
+  if (region?.startsWith("europe-")) return "eu";
+  return "global";
+}
 
 /**
  * Creates a data URL from an image file
@@ -132,12 +148,7 @@ export async function checkImageContent(
   const dataUrl = createImageDataUrl(imageBuffer, contentType);
 
   const ai = genkit({
-    plugins: [
-      vertexAI({
-        location: process.env.LOCATION ?? "us-central1",
-        models: ["gemini-2.5-flash"],
-      }),
-    ],
+    plugins: [vertexAI({ location: contentFilterLocation() })],
   });
 
   /** One Gemini moderation call (no retries). */
@@ -161,12 +172,15 @@ export async function checkImageContent(
         }
       : undefined;
 
-    // 1 token is enough for the default yes/no answer; custom prompts emit a JSON object.
-    const maxOutputTokens = hasCustomPrompt ? 100 : 1;
+    // 1 token is enough for the default yes/no answer. Custom prompts emit a
+    // JSON object, and Gemini 3.8 Flash's thinking tokens count toward this
+    // limit (often 50-80 of them), so leave plenty of room: at 100, some
+    // replies were cut off before the answer and the image was let through.
+    const maxOutputTokens = hasCustomPrompt ? 1024 : 1;
 
     try {
       const result = await ai.generate({
-        model: gemini("gemini-2.5-flash"),
+        model: vertexAI.model(CONTENT_FILTER_MODEL),
         messages: [
           {
             role: "user",

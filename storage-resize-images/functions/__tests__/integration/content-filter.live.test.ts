@@ -55,7 +55,7 @@ const runLive = process.env.RUN_LIVE_CONTENT_FILTER_TESTS === "true";
 const describeLive = runLive ? describe : describe.skip;
 
 describeLive(
-  "checkImageContent (live, hits Vertex AI Gemini 2.5 Flash)",
+  "checkImageContent (live, hits Vertex AI Gemini 3.8 Flash)",
   () => {
     jest.setTimeout(60_000); // first-call cold start can be 20s+
 
