@@ -1,3 +1,7 @@
+## Version 0.1.22
+
+fix: update dependencies to address security vulnerabilities
+
 ## Version 0.1.21
 
 fix: update dependencies to address security vulnerabilities
