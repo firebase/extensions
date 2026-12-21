@@ -1,3 +1,7 @@
+## Version 0.3.8
+
+fix: update dependencies to address security vulnerabilities
+
 ## Version 0.3.7
 
 fix: update dependencies to address security vulnerabilities
