@@ -1,3 +1,7 @@
+## Version 0.1.33
+
+fix: update dependencies to address security vulnerabilities
+
 ## Version 0.1.32
 
 fix: enforce exact file and directory path boundaries on Cloud Storage deletion
