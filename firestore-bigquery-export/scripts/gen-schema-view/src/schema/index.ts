@@ -405,7 +405,8 @@ export function processFirestoreSchemaHelper(
 ) {
   const { fields = [] } = schema;
   if (!fields.length) return null;
-  return fields.map((field) => {
+  return fields.map((schemaField) => {
+    let field = schemaField;
     // Without `fields` there are no columns to create, so keep the whole value
     // as a JSON string instead of dropping it.
     if ((field.type === "map" || field.type === "array_map") && !field.fields) {
