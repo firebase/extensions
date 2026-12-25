@@ -1,0 +1,8 @@
+{
+  "fields": [
+    {
+      "name": "profile",
+      "type": "map"
+    }
+  ]
+}

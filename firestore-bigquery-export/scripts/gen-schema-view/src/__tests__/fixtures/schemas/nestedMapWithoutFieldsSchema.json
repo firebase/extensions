@@ -1,0 +1,29 @@
+{
+  "fields": [
+    {
+      "name": "customer",
+      "type": "map",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "address",
+          "type": "map",
+          "fields": [
+            {
+              "name": "city",
+              "type": "string"
+            },
+            {
+              "name": "geo",
+              "type": "map",
+              "column_name": "location"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

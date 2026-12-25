@@ -93,6 +93,18 @@ describe("view schema snapshot view sql generation", () => {
     expect(result.query).to.equal(expectedQuery);
   });
 
+  it("should extract a nested map without fields as a JSON string", async () => {
+    const expectedQuery = await readFormattedSQL(
+      `${sqlDir}/nestedMapWithoutFieldsSchemaLatest.sql`
+    );
+    const result = testBuildLatestSchemaSnapshotViewQuery(
+      testDataset,
+      testTable,
+      await readBigQuerySchema(`${schemaDir}/nestedMapWithoutFieldsSchema.json`)
+    );
+    expect(result.query).to.equal(expectedQuery);
+  });
+
   xit("should handle renaming properties extracted from JSON data", async () => {
     const expectedQuery = await readFormattedSQL(
       `${sqlDir}/viewColumnRenameSchema.sql`

@@ -1,0 +1,8 @@
+{
+  "fields": [
+    {
+      "name": "items",
+      "type": "array_map"
+    }
+  ]
+}
