@@ -144,4 +144,48 @@ describe("changelog schema snapshot view sql generation", () => {
     );
     expect(result.query).to.equal(expectedQuery);
   });
+
+  it("should extract a map without fields as a JSON string", async () => {
+    const expectedQuery = await readFormattedSQL(
+      `${sqlDir}/mapWithoutFieldsSchema.sql`
+    );
+    const result = testBuildSchemaViewQuery(
+      testDataset,
+      testTable,
+      await readBigQuerySchema(`${schemaDir}/mapWithoutFieldsSchema.json`)
+    );
+    expect(result.query).to.equal(expectedQuery);
+    expect(result.fields).to.deep.equal([
+      {
+        name: "profile",
+        mode: "NULLABLE",
+        type: "STRING",
+        description: undefined,
+      },
+    ]);
+  });
+
+  it("should extract a nested map without fields as a JSON string", async () => {
+    const expectedQuery = await readFormattedSQL(
+      `${sqlDir}/nestedMapWithoutFieldsSchemaChangeLog.sql`
+    );
+    const result = testBuildSchemaViewQuery(
+      testDataset,
+      testTable,
+      await readBigQuerySchema(`${schemaDir}/nestedMapWithoutFieldsSchema.json`)
+    );
+    expect(result.query).to.equal(expectedQuery);
+  });
+
+  it("should extract an array of maps without fields as a JSON string", async () => {
+    const expectedQuery = await readFormattedSQL(
+      `${sqlDir}/arrayMapWithoutFieldsSchema.sql`
+    );
+    const result = testBuildSchemaViewQuery(
+      testDataset,
+      testTable,
+      await readBigQuerySchema(`${schemaDir}/arrayMapWithoutFieldsSchema.json`)
+    );
+    expect(result.query).to.equal(expectedQuery);
+  });
 });

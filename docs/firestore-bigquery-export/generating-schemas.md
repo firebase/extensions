@@ -202,7 +202,7 @@ Here's an example of a configuration that a schema file might contain:
 }
 ```
 
-The root of the configuration must have a `fields` array that contains objects which describe the elements in the schema. If one of the objects is of type `map`, it must specify its own `fields` array describing the members of that map.
+The root of the configuration must have a `fields` array that contains objects which describe the elements in the schema. If one of the objects is of type `map`, it should specify its own `fields` array describing the members of that map. A `map` without a `fields` array is treated as a `stringified_map`.
 
 Each `fields` array must contain _at least one_ of the following types:
 
@@ -352,7 +352,7 @@ The remaining columns correspond to fields of the schema and are assigned types 
 
 ### Cloud Firestore maps
 
-Cloud Firestore maps are interpreted recursively. If you include a map in your schema configuration, the resulting view will contain columns for whatever fields that map contains. If the map doesn't contain any fields, the map is ignored by the schema-views script. If using the `stringified_map` type, the map will be stringified.
+Cloud Firestore maps are interpreted recursively. If you include a map in your schema configuration, the resulting view will contain columns for whatever fields that map contains. If the map's `fields` array is empty, the map is ignored by the schema-views script. If the map has no `fields` array, it is treated as a `stringified_map`. If using the `stringified_map` type, the map will be stringified.
 
 ### Cloud Firestore arrays
 

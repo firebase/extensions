@@ -223,6 +223,8 @@ For multiple schema files, use comma separation:
 - `null`
 - `stringified_map` (special type for converting maps to JSON strings)
 
+A `map` should list its members in `fields`. If `fields` is missing, the map is treated as a `stringified_map`. If `fields` is an empty array, no columns are created for the map.
+
 ### Example Schema with Various Types
 
 ```json
