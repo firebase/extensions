@@ -1,3 +1,7 @@
+## Version 0.2.12
+
+fix: update dependencies to address security vulnerabilities
+
 ## Version 0.2.11
 
 fix: reject unsafe attachment options (local file `path` values, non-HTTPS `href` URLs, restricted `httpHeaders` and `tls`) to prevent reading local files and server-side request forgery
